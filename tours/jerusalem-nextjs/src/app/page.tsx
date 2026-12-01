@@ -51,7 +51,7 @@ export default function Home() {
             </p>
 
             <p className="text-lg text-white/70 md:text-xl motion-safe:animate-rise motion-safe:[animation-delay:180ms]">
-              🚌 יציאה מ-{tripInfo.departureLocation} בשעה 12:30
+              🚌 יציאה מ-{tripInfo.departureLocation} בשעה {tripInfo.time.split(" - ")[0]}
             </p>
 
             {/* Seats info - hidden from public, shown only to admins via dashboard */}
