@@ -4,7 +4,7 @@
 export const tripInfo = {
   // The day range is kept apart so it can be shown left to right
   dates: { days: "1", month: "בחנוכה" },
-  time: "09:00 - 18:00",
+  time: "12:30 - 21:00",
   departureLocation: "רחובות",
   seatsTotal: 25,
   seatsLeft: 25,
@@ -53,9 +53,9 @@ export const itinerary: TripDay[] = [
   {
     day: 1,
     title: "סיעור חנוכיות - גבעת התחמושת ועיר העתיקה",
-    stops: ["rahovot", "ammunition_hill", "wailing_wall", "dome"],
+    stops: ["ammunition_hill", "wailing_wall", "dome", "church"],
     places: ["יציאה מרחובות", "גבעת התחמושת", "הכותל המערבי", "כיפת הסלע", "זמן חופשי לתפילה"],
-    text: "יציאה בשעה 09:00 מרחובות. הסעה לגבעת התחמושת - אתר היסטורי חשוב מלחמת השישה ימים. המשך לעיר העתיקה: סיור בכותל המערבי עם זמן חופשי לתפילה, התבוננות בכיפת הסלע, וזמן חופשי לארוחה עצמית בשוקי העיר. חזרה לרחובות בשעה 18:00.",
+    text: "יציאה בשעה 12:30 מרחובות. הסעה לגבעת התחמושת - אתר היסטורי חשוב מלחמת השישה ימים. המשך לעיר העתיקה: סיור בכותל המערבי עם זמן חופשי לתפילה, התבוננות בכיפת הסלע, וזמן חופשי לארוחה עצמית בשוקי העיר. חזרה לרחובות בשעה 21:00.",
     image: {
       src: "/images/itinerary/ammunition-hill.jpg",
       alt: "גבעת התחמושת - אתר היסטורי בירושלים",
