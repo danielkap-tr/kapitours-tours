@@ -228,7 +228,7 @@ export function Itinerary() {
       <div className="relative mx-auto max-w-7xl px-5 pt-24 md:px-8 md:pt-32">
         <h2 className="text-4xl font-bold md:text-6xl">המסלול</h2>
         <p className="mt-4 max-w-xl text-lg text-white/70">
-          {itinerary.length} יום, סיור מקומות קדושים בירושלים. עיר העתיקה, הר הזיתים וכתלים היסטוריים.
+          סיור מקומות קדושים בירושלים. עיר העתיקה, הר הזיתים וכתלים היסטוריים.
         </p>
 
         <div className="mt-10 grid gap-x-16 md:mt-4 md:grid-cols-[1.1fr_1fr]">

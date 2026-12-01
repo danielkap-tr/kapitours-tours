@@ -2,7 +2,7 @@
 export const site = {
   businessName: "KapiTours",
   tripName: "סיעור חנוכיות בירושלים",
-  description: "1 יום, סיור מקומות קדושים בירושלים. גבעת התחמושת, הכותל המערבי וכנסיית הקדוש ספולכרו.",
+  description: "סיור מקומות קדושים בירושלים. גבעת התחמושת, הכותל המערבי וכנסיית הקדוש ספולכרו.",
   // The live address; update it if the site moves to its own domain.
   url: "https://kapitours-chanuka.vercel.app",
   // Shown under the title when the link is shared on WhatsApp / Facebook.
