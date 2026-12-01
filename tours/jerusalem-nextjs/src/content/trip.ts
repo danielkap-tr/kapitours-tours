@@ -6,8 +6,8 @@ export const tripInfo = {
   dates: { days: "10", month: "בדצמבר" },
   time: "12:00 - 21:00",
   departureLocation: "מנוחה ונחלה 3, רחובות",
-  seatsTotal: 25,
-  seatsLeft: 25,
+  seatsTotal: 50,
+  seatsLeft: 50,
 };
 
 // Price and what it covers, shown in the "מה כלול" section.
