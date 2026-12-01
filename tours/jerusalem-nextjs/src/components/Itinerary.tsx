@@ -52,7 +52,6 @@ const mapStops = (Object.keys(stops) as StopId[])
 
 // Label positioning for Jerusalem stops
 const LABEL_SIDE: Partial<Record<StopId, keyof typeof LABEL_POSITION>> = {
-  olives: "below",
   wailing_wall: "right",
   dome: "above",
 };
@@ -228,7 +227,7 @@ export function Itinerary() {
       <div className="relative mx-auto max-w-7xl px-5 pt-24 md:px-8 md:pt-32">
         <h2 className="text-4xl font-bold md:text-6xl">המסלול</h2>
         <p className="mt-4 max-w-xl text-lg text-white/70">
-          סיור מקומות קדושים בירושלים. עיר העתיקה, הר הזיתים וכתלים היסטוריים.
+          סיור חנוכיות בירושלים. גבעת התחמושת, העיר העתיקה והכותל המערבי.
         </p>
 
         <div className="mt-10 grid gap-x-16 md:mt-4 md:grid-cols-[1.1fr_1fr]">
@@ -346,8 +345,7 @@ export function Itinerary() {
                 data-state={cardState(i, 0)}
                 className="flex min-h-[75svh] flex-col justify-center py-10 opacity-30 transition-opacity duration-700 data-[state=active]:opacity-100 motion-reduce:transition-none max-md:[text-shadow:0_2px_16px_rgba(0,0,0,.7)] md:min-h-[80svh]"
               >
-                <p className="font-serif text-xl text-brand-cyan">יום {day.day}</p>
-                <h3 className="mt-2 text-3xl font-bold md:text-5xl">{day.title}</h3>
+                <h3 className="text-3xl font-bold md:text-5xl">{day.title}</h3>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {day.places.map((place) => (
                     <li

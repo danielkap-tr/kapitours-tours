@@ -84,7 +84,7 @@ export function RegistrationForm() {
         });
       }
 
-      const message = `שלום! אני רוצה להירשם לסיעור חנוכיות בירושלים
+      const message = `שלום! אני רוצה להירשם לסיור חנוכיות בירושלים
 
 👤 פרטי המרשם:
 שם: ${formData.name}

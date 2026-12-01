@@ -39,6 +39,13 @@ const ICONS: Record<IncludedIcon, ReactNode> = {
   ticket: (
     <path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3ZM14 6v12" />
   ),
+  museum: (
+    <>
+      <path d="M3 9 12 4l9 5H3Z" />
+      <path d="M5 9v9M9.5 9v9M14.5 9v9M19 9v9" />
+      <path d="M3 18h18M2 21h20" />
+    </>
+  ),
 };
 
 function Icon({ name, className }: { name: IncludedIcon; className: string }) {

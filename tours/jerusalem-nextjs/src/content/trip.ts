@@ -17,12 +17,13 @@ export const pricing = {
   payments: "אפשר לשלם ביט, העברה בנקאית או מזומן",
 };
 
-export type IncludedIcon = "plane" | "bed" | "bus" | "guide" | "food" | "ticket";
+export type IncludedIcon = "plane" | "bed" | "bus" | "guide" | "food" | "ticket" | "museum";
 
 // What's included in the trip
 export const included: { icon: IncludedIcon; title: string; text: string; image?: string }[] = [
   { icon: "bus", title: "אוטובוס וסעות", text: "הסעה מרחובות לעיר העתיקה וחזרה." },
-  { icon: "guide", title: "מדריך חנוכה", text: "מדריך מוסמך למסע חנוכיות." },
+  { icon: "museum", title: "ביקור במוזיאון", text: "ביקור במוזיאון גבעת התחמושת." },
+  { icon: "guide", title: "הדרכה", text: "מדריך בגבעת התחמושת." },
   { icon: "food", title: "הפסקה לארוחה", text: "זמן חופשי לסעודה עצמית בעיר העתיקה." },
   { icon: "ticket", title: "כניסות", text: "גבעת התחמושת וכל האתרים העיקריים." },
 ];
@@ -52,7 +53,7 @@ export type TripDay = {
 export const itinerary: TripDay[] = [
   {
     day: 1,
-    title: "סיעור חנוכיות - גבעת התחמושת ועיר העתיקה",
+    title: "סיור חנוכיות - גבעת התחמושת והעיר העתיקה",
     stops: ["ammunition_hill", "wailing_wall", "church"],
     places: ["גבעת התחמושת", "הכותל המערבי", "זמן חופשי לתפילה"],
     text: "יציאה בשעה 12:00 ממנוחה ונחלה 3 ברחובות. הסעה לגבעת התחמושת - אתר היסטורי חשוב מלחמת השישה ימים. המשך לעיר העתיקה: סיור בכותל המערבי עם זמן חופשי לתפילה וארוחה עצמית בשוקי העיר. חזרה למנוחה ונחלה 3 בשעה 21:00.",
