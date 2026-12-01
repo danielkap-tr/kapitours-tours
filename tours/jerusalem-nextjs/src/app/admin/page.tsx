@@ -1,19 +1,92 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { tripInfo } from "@/content/trip";
+
+type Registration = {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  adults: number;
+  children: number;
+  notes: string;
+  total_price: number;
+  created_at: string;
+};
 
 export default function AdminDashboard() {
   const [adminPassword, setAdminPassword] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const ADMIN_PASSWORD = "KAPITOURS2024"; // TODO: Change this password
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleLogin = () => {
-    if (adminPassword === ADMIN_PASSWORD) {
+  const loadRegistrations = async (pwd: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/registrations", {
+        headers: { "x-admin-password": pwd },
+      });
+
+      if (res.status === 401) {
+        setError("סיסמה שגויה");
+        setIsAuthenticated(false);
+        return;
+      }
+
+      const body = await res.json();
+      if (!res.ok) {
+        setError(body.error || "שגיאה בטעינת הרשומים");
+        setIsAuthenticated(true);
+        setAuthPassword(pwd);
+        return;
+      }
+
+      setRegistrations(body.registrations || []);
       setIsAuthenticated(true);
-    } else {
-      alert("סיסמה שגויה");
+      setAuthPassword(pwd);
+    } catch {
+      setError("שגיאה בחיבור לשרת");
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    loadRegistrations(adminPassword);
+  };
+
+  const handleExportCsv = () => {
+    const headers = ["תאריך", "שם", "טלפון", "דוא\"ל", "מבוגרים", "ילדים (עד גיל 12)", "סכום", "הערות"];
+    const rows = registrations.map((r) => [
+      new Date(r.created_at).toLocaleString("he-IL"),
+      r.name,
+      r.phone,
+      r.email || "",
+      String(r.adults),
+      String(r.children),
+      `₪${r.total_price}`,
+      r.notes || "",
+    ]);
+
+    const csv =
+      "\uFEFF" +
+      [headers, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `kapitours-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const seatsLeftText = (left: number) =>
@@ -21,8 +94,8 @@ export default function AdminDashboard() {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="rounded-lg bg-surface p-8 shadow-lg">
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <form onSubmit={handleLogin} className="w-full max-w-sm rounded-lg bg-surface p-8 shadow-lg">
           <h1 className="mb-6 text-2xl font-bold text-ink">ניהול המסע - כניסת אדמינים</h1>
           <div className="space-y-4">
             <input
@@ -30,25 +103,52 @@ export default function AdminDashboard() {
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
               placeholder="הכנס סיסמה"
+              required
               className="w-full rounded border border-border px-4 py-2"
-              onKeyPress={(e) => e.key === "Enter" && handleLogin()}
             />
+            {error && <p className="text-sm text-red-600">{error}</p>}
             <button
-              onClick={handleLogin}
-              className="w-full rounded bg-brand-cyan px-4 py-2 font-bold text-ink hover:bg-white"
+              type="submit"
+              disabled={loading}
+              className="w-full rounded bg-brand-cyan px-4 py-2 font-bold text-ink hover:opacity-90 disabled:opacity-60"
             >
-              כניסה
+              {loading ? "מתחבר..." : "כניסה"}
             </button>
           </div>
-        </div>
+        </form>
       </div>
     );
   }
 
+  const totalParticipants = registrations.reduce((sum, r) => sum + r.adults + r.children, 0);
+  const seatsLeft = Math.max(0, tripInfo.seatsTotal - totalParticipants);
+  const filledPercent = Math.min(100, (totalParticipants / tripInfo.seatsTotal) * 100);
+
   return (
-    <div className="min-h-screen bg-background p-8">
+    <div className="min-h-screen bg-background p-8 pt-24">
       <div className="mx-auto max-w-4xl">
-        <h1 className="mb-8 text-4xl font-bold text-ink">📊 לוח בקרה של מנהל</h1>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-4xl font-bold text-ink">📊 לוח בקרה של מנהל</h1>
+          <div className="flex gap-3">
+            <button
+              onClick={() => loadRegistrations(authPassword)}
+              disabled={loading}
+              className="rounded border border-border bg-surface px-4 py-2 text-sm font-bold text-ink hover:bg-gray-100"
+            >
+              {loading ? "מרענן..." : "רענון"}
+            </button>
+            <Link
+              href="/admin/registrations"
+              className="rounded bg-ink px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+            >
+              צפייה בטבלת הרשומים
+            </Link>
+          </div>
+        </div>
+
+        {error && (
+          <div className="mb-6 rounded-lg bg-red-100 p-4 text-sm text-red-800">{error}</div>
+        )}
 
         <div className="grid gap-6">
           {/* Seats Info Card */}
@@ -62,7 +162,7 @@ export default function AdminDashboard() {
                 <strong>שעות:</strong> {tripInfo.time}
               </p>
               <p className="text-lg">
-                <strong>יציאה מ:</strong> {tripInfo.departureLocation}
+                <strong>יציאה:</strong> מ{tripInfo.departureLocation}
               </p>
             </div>
           </div>
@@ -72,33 +172,29 @@ export default function AdminDashboard() {
             <h2 className="mb-4 text-2xl font-bold text-ink">🪑 סטטוס מקומות</h2>
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-lg font-bold text-brand-cyan">
-                  {seatsLeftText(tripInfo.seatsLeft)}
-                </p>
+                <p className="mb-2 text-lg font-bold text-brand-cyan">{seatsLeftText(seatsLeft)}</p>
                 <div className="flex items-center gap-4">
                   <div className="relative h-8 w-full overflow-hidden rounded bg-border">
                     <div
                       className="h-full bg-brand-cyan transition-all"
-                      style={{
-                        width: `${((tripInfo.seatsTotal - tripInfo.seatsLeft) / tripInfo.seatsTotal) * 100}%`,
-                      }}
+                      style={{ width: `${filledPercent}%` }}
                     />
                   </div>
                   <span className="text-lg font-bold text-ink">
-                    {tripInfo.seatsTotal - tripInfo.seatsLeft}/{tripInfo.seatsTotal}
+                    {totalParticipants}/{tripInfo.seatsTotal}
                   </span>
                 </div>
               </div>
 
-              {tripInfo.seatsLeft === 0 && (
+              {seatsLeft === 0 && (
                 <div className="rounded bg-red-100 p-4 text-red-800">
                   ⚠️ <strong>אזהרה:</strong> הטיול מלא! אין עוד מקומות פנויים.
                 </div>
               )}
 
-              {tripInfo.seatsLeft <= 3 && tripInfo.seatsLeft > 0 && (
+              {seatsLeft <= 3 && seatsLeft > 0 && (
                 <div className="rounded bg-yellow-100 p-4 text-yellow-800">
-                  ⚠️ <strong>הערה:</strong> רק {tripInfo.seatsLeft} מקום(ות) פנוי(ים) נשארו!
+                  ⚠️ <strong>הערה:</strong> רק {seatsLeft} מקום(ות) פנוי(ים) נשארו!
                 </div>
               )}
             </div>
@@ -108,19 +204,33 @@ export default function AdminDashboard() {
           <div className="rounded-lg bg-surface p-6 shadow-lg">
             <h2 className="mb-4 text-2xl font-bold text-ink">📥 ייצוא נתונים</h2>
             <p className="mb-4 text-gray-600">
-              בעתיד: יהיה אפשר לייצא את רשימת הרשומים ל-CSV או Excel
+              ייצוא רשימת כל הרשומים ({registrations.length} הרשמות, {totalParticipants} משתתפים) לקובץ Excel / CSV
             </p>
-            <button
-              disabled
-              className="rounded bg-gray-300 px-4 py-2 font-bold text-gray-500 cursor-not-allowed"
-            >
-              ייצוא רשימה (בקרוב)
-            </button>
+            <div className="flex flex-wrap gap-3">
+              <button
+                onClick={handleExportCsv}
+                disabled={registrations.length === 0}
+                className="rounded bg-brand-cyan px-4 py-2 font-bold text-ink hover:opacity-90 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+              >
+                ייצוא רשימה ל-Excel (CSV)
+              </button>
+              <Link
+                href="/admin/registrations"
+                className="rounded border border-border px-4 py-2 font-bold text-ink hover:bg-gray-100"
+              >
+                פתיחת דוח רשומים מלא
+              </Link>
+            </div>
           </div>
         </div>
 
         <button
-          onClick={() => setIsAuthenticated(false)}
+          onClick={() => {
+            setIsAuthenticated(false);
+            setAuthPassword("");
+            setAdminPassword("");
+            setRegistrations([]);
+          }}
           className="mt-8 rounded bg-red-500 px-4 py-2 font-bold text-white hover:bg-red-600"
         >
           התנתקות

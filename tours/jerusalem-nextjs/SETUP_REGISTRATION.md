@@ -1,114 +1,81 @@
-# הגדרת מערכת הרישומים
+# הגדרת מערכת הרישומים (Supabase + Google Sheets + מייל)
 
-מערכת הרישומים שומרת את הרשומים ב-Supabase ב-Google Sheets באותו הזמן.
+מערכת הרישומים שומרת כל הרשמה במקביל ב-**Supabase** (מוצגת בדוח `/admin/registrations`), ב-**Google Sheets**, ושולחת **מייל אישור לנרשם + מייל התראה לסוכנות**.
 
-## שלב 1: Supabase Setup
+---
 
-### 1.1 צור חשבון Supabase
-- עבור ל-https://supabase.com
-- צור חשבון חדש (או התחבר עם GitHub)
+## שלב 1: Supabase (מסד נתונים ודוח `/admin/registrations`)
 
-### 1.2 צור Project חדש
-- לחץ על "New Project"
-- בחר שם: "KapiTours-Registrations"
-- בחר Region קרוב אליך
+1. היכנס ל-https://supabase.com וצור פרויקט חדש (לדוגמה `KapiTours-Registrations`).
+2. בתפריט הצד עבור ל-**SQL Editor**, העתק את התוכן של `sql_migrations.sql` והרץ (**Run**).
+3. עבור ל-**Project Settings → API** והעתק:
+   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon public` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` → `SUPABASE_SERVICE_ROLE_KEY`
 
-### 1.3 הוסף טבלת רישומים
-- עבור ל-"SQL Editor" בתפריט
-- העתק את הקוד מ-`sql_migrations.sql`
-- הדבק והפעל את ה-SQL
+---
 
-### 1.4 קבל את המפתחות
-- עבור ל-"Settings" → "API"
-- העתק את:
-  - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
-  - `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-  - `service_role` key → `SUPABASE_SERVICE_ROLE_KEY`
+## שלב 2: Google Sheets (ללא Google Cloud / OAuth)
 
-## שלב 2: Google Sheets Setup
+1. פתח גיליון חדש ב-https://sheets.google.com (לדוגמה `KapiTours - סיור חנוכיות`).
+2. בשורה 1 הוסף את הכותרות:
+   ```
+   תאריך | שם | טלפון | דוא"ל | מבוגרים | ילדים (עד גיל 12) | סכום | הערות
+   ```
+3. בתפריט העליון לחץ **Extensions → Apps Script** (תוספים → Apps Script).
+4. מחק את התוכן הקיים והדבק את הקוד הבא:
 
-### 2.1 צור Google Sheet חדש
-- עבור ל-Google Sheets: https://sheets.google.com
-- צור גיליון חדש
-- תן לו שם: "KapiTours Registrations"
+```javascript
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = JSON.parse(e.postData.contents);
 
-### 2.2 הוסף כותרות
-בשורה הראשונה, הוסף את הכותרות הבאות:
-```
-תאריך | שם | טלפון | דוא"ל | מבוגרים | ילדים | ילדים (שמות וגילים) | סכום | הערות
-```
+  sheet.appendRow([
+    data.date || new Date().toLocaleString("he-IL"),
+    data.name || "",
+    data.phone || "",
+    data.email || "",
+    data.adults || 0,
+    data.children || 0,
+    "₪" + (data.totalPrice || 0),
+    data.notes || ""
+  ]);
 
-### 2.3 קבל את Sheet ID
-- בעל את ה-URL של ה-sheet
-- Sheet ID הוא החלק באמצע:
-  ```
-  https://docs.google.com/spreadsheets/d/[SHEET_ID]/edit
-  ```
-- העתק את `SHEET_ID` → `GOOGLE_SHEET_ID`
-
-### 2.4 קבל Google API Key
-- עבור ל-Google Cloud Console: https://console.cloud.google.com
-- צור Project חדש
-- הפעל "Google Sheets API"
-- צור "API Key" (Credentials)
-- העתק את המפתח → `GOOGLE_API_KEY`
-
-## שלב 3: הגדר Environment Variables
-
-### 3.1 צור .env.local
-בתיקיית הפרויקט `tours/jerusalem-nextjs/`, צור קובץ `.env.local`:
-
-```
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-GOOGLE_SHEET_ID=your_google_sheet_id
-GOOGLE_API_KEY=your_google_api_key
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
 ```
 
-### 3.2 החלף את הערכים
-- החלף כל `your_...` בערכים שקיבלת בשלבים לעיל
+5. לחץ **Deploy → New deployment**:
+   - Type: **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+6. אשר הרשאות והעתק את ה-**Web App URL** → `GOOGLE_SHEETS_WEBHOOK_URL`.
 
-## שלב 4: בדוק שהכל עובד
+---
 
-### 4.1 הפעל את השרת
-```bash
-npm run dev
-```
+## שלב 3: שליחת מיילים (Resend)
 
-### 4.2 בדוק את דוח הרישומים
-- גלוש ל-http://localhost:3000/admin/registrations
-- הכנס סיסמה: `KAPITOURS2024`
-- אתה צריך לראות דף ריק (עדיין אין רשומים)
+1. היכנס ל-https://resend.com וצור מפתח API חדש → `RESEND_API_KEY`.
+2. אמת את הדומיין `kapitours.co.il` תחת **Domains** כדי לשלוח אישורים לכל כתובת מייל של נרשם.
+3. הגדר:
+   - `EMAIL_FROM` = `KapiTours <booking@kapitours.co.il>`
+   - `REGISTRATION_NOTIFY_EMAIL` = `booking@kapitours.co.il`
 
-### 4.3 בדוק רישום
-- גלוש ל-http://localhost:3000
-- לחץ על "רישום ישיר"
-- מלא את הטופס וגש
-- בדוק אם:
-  - הרישום הופיע בדוח Supabase
-  - שורה חדשה הופיעה ב-Google Sheet
+---
 
-## טיפול בבעיות
+## שלב 4: הזנת משתני הסביבה
 
-### הרישומים לא נשמרים ל-Supabase
-- בדוק אם ה-URL וה-keys של Supabase נכונים
-- בדוק את האם הטבלה "registrations" קיימת
-- בדוק את Console logs בדפדפן
+### ב-Vercel (לאתר החי):
+**Project Settings → Environment Variables** — הוסף את כל המשתנים מהשלבים למעלה ובצע **Redeploy**.
 
-### הרישומים לא נשמרים ל-Google Sheets
-- בדוק אם ה-API Key פעיל
-- בדוק אם Google Sheets API מופעלת
-- בדוק אם ה-Sheet ID נכון
-- בדוק אם היו שגיאות ב-Server logs
+### מקומית (לבדיקה ב-`localhost:3000`):
+צור קובץ `tours/jerusalem-nextjs/.env.local` עם אותם משתנים והפעל מחדש `npm run dev`.
 
-### דוח הרישומים לא נטען
-- בדוק אם הסיסמה נכונה (KAPITOURS2024)
-- בדוק אם Supabase מחובר נכון
+---
 
-## Admin Dashboard URLs
-
-- **עמוד ביתי**: http://localhost:3000
-- **רישום ישיר**: http://localhost:3000#register
-- **דוח רשומים**: http://localhost:3000/admin/registrations
-- **ניהול מושבים**: http://localhost:3000/admin
+## כתובות הדוח
+- **באתר החי:** `https://kapitours-chanuka.vercel.app/admin/registrations`
+- **מקומית:** `http://localhost:3000/admin/registrations`
+- **סיסמת ברירת מחדל:** `KAPITOURS2024` (ניתן לשנות דרך `ADMIN_PASSWORD`)

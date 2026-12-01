@@ -9,7 +9,7 @@ type RegistrationData = {
   email: string;
   adults: number;
   children: number;
-  childrenDetails: Array<{ name?: string; age: string }>;
+  childrenDetails?: Array<{ name?: string; age: string }>;
   notes: string;
   totalPrice: number;
 };
@@ -68,20 +68,38 @@ export async function POST(request: NextRequest) {
       .map((c) => (c.name ? `${c.name} (${c.age})` : `גיל ${c.age}`))
       .join(", ");
 
-    // Save to Supabase (if configured)
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    const sheetsWebhookUrl = process.env.GOOGLE_SHEETS_WEBHOOK_URL || "";
+    const resendApiKey = process.env.RESEND_API_KEY || "";
+
+    if (!supabaseUrl && !sheetsWebhookUrl && !resendApiKey) {
+      console.error("Registration failed: no storage or email destination configured.");
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Registration backend is not configured yet (Supabase / Google Sheets / Email)",
+        },
+        { status: 503 }
+      );
+    }
+
+    let savedToSupabase = false;
+    let savedToSheets = false;
+    let emailSent = false;
+
+    // 1. Save to Supabase
     if (supabaseUrl && supabaseKey) {
       const supabase = createClient(supabaseUrl, supabaseKey);
       const { error: supabaseError } = await supabase.from("registrations").insert([
         {
-          name: data.name,
-          phone: data.phone,
-          email: data.email,
+          name: data.name.trim(),
+          phone: data.phone.trim(),
+          email: data.email.trim(),
           adults: data.adults,
           children: data.children,
           children_details: childrenDetails,
-          notes: data.notes,
+          notes: data.notes?.trim() || "",
           total_price: data.totalPrice,
           created_at: new Date().toISOString(),
         },
@@ -89,48 +107,43 @@ export async function POST(request: NextRequest) {
 
       if (supabaseError) {
         console.error("Supabase error:", supabaseError);
+      } else {
+        savedToSupabase = true;
       }
     }
 
-    // Save to Google Sheets (if configured)
-    const googleSheetId = process.env.GOOGLE_SHEET_ID || "";
-    const googleApiKey = process.env.GOOGLE_API_KEY || "";
-    if (googleSheetId && googleApiKey) {
-      const values = [
-        [
-          new Date().toLocaleString("he-IL"),
-          data.name,
-          data.phone,
-          data.email,
-          data.adults,
-          data.children,
-          childrenStr || "-",
-          `₪${data.totalPrice}`,
-          data.notes,
-        ],
-      ];
-
+    // 2. Append to Google Sheets via Apps Script Webhook
+    if (sheetsWebhookUrl) {
       try {
-        await fetch(
-          `https://sheets.googleapis.com/v4/spreadsheets/${googleSheetId}/values/A1:append?valueInputOption=USER_ENTERED&key=${googleApiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ values }),
-          }
-        );
+        const sheetRes = await fetch(sheetsWebhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            date: new Date().toLocaleString("he-IL"),
+            name: data.name.trim(),
+            phone: data.phone.trim(),
+            email: data.email.trim(),
+            adults: data.adults,
+            children: data.children,
+            totalPrice: data.totalPrice,
+            notes: data.notes?.trim() || "",
+          }),
+        });
+        if (!sheetRes.ok) {
+          console.error("Google Sheets webhook error:", sheetRes.status, await sheetRes.text());
+        } else {
+          savedToSheets = true;
+        }
       } catch (sheetError) {
-        console.error("Google Sheets error:", sheetError);
+        console.error("Google Sheets webhook error:", sheetError);
       }
     }
 
-    // Send emails via Resend (if configured)
-    const resendApiKey = process.env.RESEND_API_KEY || "";
-    const emailFrom = process.env.EMAIL_FROM || `${site.businessName} <onboarding@resend.dev>`;
-    const notifyEmail = process.env.REGISTRATION_NOTIFY_EMAIL || site.contact.email;
-    let emailSent = false;
-
+    // 3. Send emails via Resend
     if (resendApiKey) {
+      const emailFrom = process.env.EMAIL_FROM || `${site.businessName} <onboarding@resend.dev>`;
+      const notifyEmail = process.env.REGISTRATION_NOTIFY_EMAIL || site.contact.email;
+
       const safeName = escapeHtml(data.name.trim());
       const safePhone = escapeHtml(data.phone.trim());
       const safeEmail = escapeHtml(data.email.trim());
@@ -193,12 +206,23 @@ export async function POST(request: NextRequest) {
           emailSent = true;
         }
       });
-    } else {
-      console.warn("RESEND_API_KEY is not configured; skipping email delivery");
+    }
+
+    if (!savedToSupabase && !savedToSheets && !emailSent) {
+      return NextResponse.json(
+        { success: false, error: "Failed to save or send registration" },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json(
-      { success: true, emailSent, message: "Registration saved successfully" },
+      {
+        success: true,
+        savedToSupabase,
+        savedToSheets,
+        emailSent,
+        message: "Registration saved successfully",
+      },
       { status: 200 }
     );
   } catch (error) {
