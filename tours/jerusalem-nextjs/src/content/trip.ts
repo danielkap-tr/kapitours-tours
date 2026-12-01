@@ -14,7 +14,7 @@ export const tripInfo = {
 export const pricing = {
   price: "₪30",
   per: "למבוגר • ₪20 לילד עד גיל 12",
-  payments: "אפשר לשלם ביט, העברה בנקאית או מזומן",
+  payments: "אפשר לשלם בביט או במזומן",
 };
 
 export type IncludedIcon = "plane" | "bed" | "bus" | "guide" | "food" | "ticket" | "museum";
@@ -28,7 +28,7 @@ export const included: { icon: IncludedIcon; title: string; text: string; image?
   { icon: "ticket", title: "כניסות", text: "גבעת התחמושת וכל האתרים העיקריים." },
 ];
 
-export const notIncluded = ["ארוחות מלאות", "ביטוח נסיעות"];
+export const notIncluded = ["ארוחות"];
 
 export type StopId = keyof typeof stops;
 

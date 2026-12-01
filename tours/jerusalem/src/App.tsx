@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './App.css'
+import logo from './assets/kapitours-logo.png'
 import { saveToGoogleSheets } from './services/googleSheets'
 import { generateBitPaymentUrl } from './services/bitPayment'
 import { sendWhatsAppNotification as sendWhatsApp, notifyAdminNewRegistration as notifyAdmin } from './services/whatsappBot'
@@ -202,7 +203,9 @@ function App() {
       {/* Header */}
       <header className="header">
         <div className="header-content">
-          <h1 className="logo">KapiTours</h1>
+          <div className="logo-section">
+            <img src={logo} alt="KAPITOURS" className="logo-image" />
+          </div>
 
           <div className="header-controls">
             {/* Language Toggle */}
@@ -251,41 +254,47 @@ function App() {
         <div className="container">
           {isHebrew ? (
             <div className="announcement-content">
-              <h3>הודעה חשובה</h3>
+              <h3>🎉 טיול לירושלים - הרפובליקה</h3>
               <p>
-                טיול בירושלים שלנו מועבר ל-<strong>10/12</strong> מ-<strong>12:30</strong> עד <strong>20:00</strong>
-              </p>
-              <p className="note">
-                ⚠️ הטיול חופף לחנוכה וראש חודש טבת (ילדים עשויים להיות בבית או חוזרים מוקדם יותר)
+                <strong>תאריך:</strong> 10 בדצמבר 2024
               </p>
               <p>
-                בלוק הרישום יישלח קרוב למועד ערכת הטיול.
+                <strong>שעות:</strong> 12:30 עד 20:00
               </p>
-              <div style={{ marginTop: '15px', padding: '10px', background: isFull ? '#ffe0e0' : '#e0f7ff', borderRadius: '5px', textAlign: 'center' }}>
-                <strong style={{ color: isFull ? '#d32f2f' : '#0277bd' }}>
+              <p>
+                אנחנו שמחים להזמין אתכם לטיול מיוחד בעיר הקודש. טיול זה כולל סיור בעיר העתיקה, בקור בנקודות היסטוריות חשובות, וחוויה בלתי נשכחת עם המשפחה.
+              </p>
+              <p className="highlight">
+                ✨ זהו טיול משפחתי מחוברב המתאים לכל הגילאים!
+              </p>
+              <div style={{ marginTop: '15px', padding: '12px', background: isFull ? '#ffe0e0' : '#e3f2fd', borderRadius: '8px', textAlign: 'center', border: `2px solid ${isFull ? '#d32f2f' : '#1976d2'}` }}>
+                <strong style={{ color: isFull ? '#d32f2f' : '#1976d2', fontSize: '16px' }}>
                   {isFull
                     ? '❌ אין מקומות פנויים כרגע'
-                    : `✅ ${availableSpots} מקומות פנויים - כל הקודם זוכה!`}
+                    : `✅ ${availableSpots} מקומות פנויים מתוך ${MAX_PARTICIPANTS}`}
                 </strong>
               </div>
             </div>
           ) : (
             <div className="announcement-content">
-              <h3>Важное объявление</h3>
+              <h3>🎉 Тур в Иерусалим - Республика</h3>
               <p>
-                Наш тур в Иерусалим переносится на <strong>10/12</strong> с <strong>12:30</strong> до <strong>20:00</strong>
-              </p>
-              <p className="note">
-                ⚠️ Это выходит на Ханука и Рош Ходеш Тевет (дети могут быть дома или возвращаться раньше)
+                <strong>Дата:</strong> 10 декабря 2024
               </p>
               <p>
-                Бланк записи вышлем ближе к сроку.
+                <strong>Время:</strong> 12:30 - 20:00
               </p>
-              <div style={{ marginTop: '15px', padding: '10px', background: isFull ? '#ffe0e0' : '#e0f7ff', borderRadius: '5px', textAlign: 'center' }}>
-                <strong style={{ color: isFull ? '#d32f2f' : '#0277bd' }}>
+              <p>
+                Мы рады пригласить вас на особенный тур в Святой город. Этот тур включает прогулку по Старому городу, посещение важных исторических мест и незабываемые впечатления с семьей.
+              </p>
+              <p className="highlight">
+                ✨ Это семейный тур, подходящий для всех возрастов!
+              </p>
+              <div style={{ marginTop: '15px', padding: '12px', background: isFull ? '#ffe0e0' : '#e3f2fd', borderRadius: '8px', textAlign: 'center', border: `2px solid ${isFull ? '#d32f2f' : '#1976d2'}` }}>
+                <strong style={{ color: isFull ? '#d32f2f' : '#1976d2', fontSize: '16px' }}>
                   {isFull
                     ? '❌ Мест больше нет'
-                    : `✅ ${availableSpots} мест свободно - первый приходит, первый получает!`}
+                    : `✅ ${availableSpots} мест свободно из ${MAX_PARTICIPANTS}`}
                 </strong>
               </div>
             </div>

@@ -15,7 +15,7 @@ type Registration = {
   email: string;
   adults: number;
   children: number;
-  children_details: Array<{ name: string; age: string }>;
+  children_details: Array<{ name?: string; age: string }>;
   notes: string;
   total_price: number;
   created_at: string;
@@ -128,7 +128,7 @@ export default function RegistrationsPage() {
                   <th className="px-4 py-3 text-right text-white">טלפון</th>
                   <th className="px-4 py-3 text-right text-white">דוא"ל</th>
                   <th className="px-4 py-3 text-right text-white">מבוגרים</th>
-                  <th className="px-4 py-3 text-right text-white">ילדים</th>
+                  <th className="px-4 py-3 text-right text-white">ילדים (עד גיל 12)</th>
                   <th className="px-4 py-3 text-right text-white">ילדים - שמות וגילים</th>
                   <th className="px-4 py-3 text-right text-white">סכום</th>
                 </tr>
@@ -154,7 +154,7 @@ export default function RegistrationsPage() {
                     </td>
                     <td className="px-4 py-3 text-white/80 text-sm">
                       {reg.children_details && reg.children_details.length > 0
-                        ? reg.children_details.map((c) => `${c.name} (${c.age})`).join(", ")
+                        ? reg.children_details.map((c) => (c.name ? `${c.name} (${c.age})` : `גיל ${c.age}`)).join(", ")
                         : "-"}
                     </td>
                     <td className="px-4 py-3 text-right">

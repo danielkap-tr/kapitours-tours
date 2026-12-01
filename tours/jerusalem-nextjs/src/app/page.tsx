@@ -51,7 +51,7 @@ export default function Home() {
             </p>
 
             <p className="text-lg text-white/70 md:text-xl motion-safe:animate-rise motion-safe:[animation-delay:180ms]">
-              🚌 יציאה מ-{tripInfo.departureLocation} בשעה {tripInfo.time.split(" - ")[0]}
+              🚌 יציאה מ{tripInfo.departureLocation} בשעה {tripInfo.time.split(" - ")[0]}
             </p>
 
             {/* Seats info - hidden from public, shown only to admins via dashboard */}
@@ -103,7 +103,7 @@ export default function Home() {
           <div className="flex flex-col gap-3 md:gap-5">
             <h2 className="text-3xl font-bold md:text-6xl">הרשמה ישירה</h2>
             <p className="max-w-md leading-relaxed text-white/75 md:text-lg">
-              מלאו את הטופס וניצור קשר דרך WhatsApp כדי לאשר את ההרשמה. קל ומהיר!
+              מלאו את הטופס ותקבלו אישור הרשמה ישירות למייל. קל ומהיר!
             </p>
             <p className="text-white/60">
               או שלחו הודעה ישירה:{" "}
