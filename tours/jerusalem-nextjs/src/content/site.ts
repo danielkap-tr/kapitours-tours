@@ -2,11 +2,11 @@
 export const site = {
   businessName: "KapiTours",
   tripName: "סיעור חנוכיות בירושלים",
-  description: "סיעור חנוכיות בירושלים: גבעת התחמושת, עיר העתיקה וכותל המערבי.",
+  description: "יום אחד של סיעור חנוכיות בירושלים: גבעת התחמושת, הכותל המערבי וכיפת הסלע.",
   // The live address; update it if the site moves to its own domain.
   url: "https://kapitours-chanuka.vercel.app",
   // Shown under the title when the link is shared on WhatsApp / Facebook.
-  shareDescription: "סיעור חנוכיות: גבעת התחמושת ועיר העתיקה. יום אחד מרחובות. כל המשפחה מוזמנת!",
+  shareDescription: "סיעור חנוכיות ביום אחד: גבעת התחמושת, הכותל המערבי ועיר העתיקה. יציאה מרחובות 12:30. כל המשפחה מוזמנת!",
   logo: {
     src: "/kapitours-logo.webp",
     width: 500,
