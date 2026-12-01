@@ -6,7 +6,7 @@ export const site = {
   // The live address; update it if the site moves to its own domain.
   url: "https://kapitours-chanuka.vercel.app",
   // Shown under the title when the link is shared on WhatsApp / Facebook.
-  shareDescription: "סיעור חנוכיות ביום אחד: גבעת התחמושת, הכותל המערבי ועיר העתיקה. יציאה מרחובות 12:30. כל המשפחה מוזמנת!",
+  shareDescription: "סיעור חנוכיות ביום אחד: גבעת התחמושת, הכותל המערבי ועיר העתיקה. יציאה מרחובות 12:00. כל המשפחה מוזמנת!",
   logo: {
     src: "/kapitours-logo.webp",
     width: 500,
