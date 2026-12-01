@@ -12,8 +12,8 @@ export const tripInfo = {
 
 // Price and what it covers, shown in the "מה כלול" section.
 export const pricing = {
-  price: "₪180",
-  per: "לילד, בנוכחות הורים",
+  price: "₪30",
+  per: "למבוגר • ₪20 לילד עד גיל 12",
   payments: "אפשר לשלם ביט, העברה בנקאית או מזומן",
 };
 
