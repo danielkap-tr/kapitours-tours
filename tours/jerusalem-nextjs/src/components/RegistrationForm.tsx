@@ -49,30 +49,46 @@ export function RegistrationForm() {
     setFormData((prev) => ({ ...prev, childrenDetails: updated }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Build children list for message
-    let childrenList = "";
-    if (formData.childrenDetails.length > 0) {
-      childrenList = "\n\nילדים:\n";
-      formData.childrenDetails.forEach((child, i) => {
-        childrenList += `${i + 1}. ${child.name} - גיל ${child.age}\n`;
-      });
-    }
-
-    // Calculate price
     const adultsCount = parseInt(formData.adults);
     const childrenCount = parseInt(formData.children);
     const totalPrice = adultsCount * 30 + childrenCount * 20;
 
-    // Create WhatsApp message
-    const message = `שלום! אני רוצה להירשם לסיעור חנוכיות בירושלים
+    try {
+      // Submit to backend API
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          adults: adultsCount,
+          children: childrenCount,
+          childrenDetails: formData.childrenDetails,
+          notes: formData.notes,
+          totalPrice,
+        }),
+      });
+
+      if (!response.ok) throw new Error("Failed to save registration");
+
+      // Build WhatsApp message
+      let childrenList = "";
+      if (formData.childrenDetails.length > 0) {
+        childrenList = "\n\nילדים:\n";
+        formData.childrenDetails.forEach((child, i) => {
+          childrenList += `${i + 1}. ${child.name} - גיל ${child.age}\n`;
+        });
+      }
+
+      const message = `שלום! אני רוצה להירשם לסיעור חנוכיות בירושלים
 
 👤 פרטי המרשם:
 שם: ${formData.name}
 טלפון: ${formData.phone}
-דוא"ל: ${formData.email || "לא הזין"}
 
 👨‍👩‍👧‍👦 משתתפים:
 ${adultsCount} מבוגר(ים) × ₪30 = ₪${adultsCount * 30}
@@ -82,14 +98,18 @@ ${childrenCount} ילד(ים) × ₪20 = ₪${childrenCount * 20}${childrenList}
 
 ${formData.notes ? `\n📝 הערות: ${formData.notes}` : ""}`;
 
-    const whatsappUrl = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, "_blank");
+      const whatsappUrl = `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, "_blank");
 
-    setSubmitted(true);
-    setTimeout(() => {
-      setFormData({ name: "", phone: "", email: "", adults: "1", children: "0", childrenDetails: [], notes: "" });
-      setSubmitted(false);
-    }, 2000);
+      setSubmitted(true);
+      setTimeout(() => {
+        setFormData({ name: "", phone: "", email: "", adults: "1", children: "0", childrenDetails: [], notes: "" });
+        setSubmitted(false);
+      }, 2000);
+    } catch (error) {
+      console.error("Registration error:", error);
+      alert("שגיאה בשמירת הרישום. אנא נסה שוב.");
+    }
   };
 
   return (
