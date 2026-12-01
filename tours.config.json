@@ -1,0 +1,177 @@
+{
+  "tours": [
+    {
+      "id": "jerusalem-2024-12",
+      "name": "טיול לירושלים",
+      "nameRu": "Экскурсия в Иерусалим",
+      "description": "חנוכה בעיר הקודש - גבעת אתחומשת, העיר העתיקה, התפילה בכותל",
+      "descriptionRu": "Ханука в Святом городе - Гиват Атахмошет, Старый город, молитва на Котеле",
+      "date": "2024-12-10",
+      "time": "12:30 - 20:00",
+      "category": "festivals",
+      "languages": ["he", "ru"],
+      "maxParticipants": 20,
+      "pricing": {
+        "adult": 30,
+        "childUnder13": 20,
+        "childOver13": 30
+      },
+      "paymentMethods": ["bit", "cash"],
+      "bitPhone": "054-4968884",
+      "url": "https://jerusalem-tour.kapitours.co.il",
+      "subdomain": "jerusalem-tour",
+      "image": "https://images.unsplash.com/photo-1570144611937-46a1c6261dab?w=400",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "ski-2025-01",
+      "name": "טיול סקי לפולין",
+      "nameRu": "Лыжный тур в Польшу",
+      "description": "5 ימים של סקי וטאלים ביער המושלج בפולין. מלון כוכב, טיסות כלולות",
+      "descriptionRu": "5 дней катания на лыжах и веселья в заснеженных лесах Польши. Отель 4*, полеты включены",
+      "date": "2025-01-15",
+      "dateEnd": "2025-01-20",
+      "time": "מנתניה 06:00",
+      "category": "skiing",
+      "languages": ["he", "ru"],
+      "maxParticipants": 25,
+      "pricing": {
+        "adult": 2500,
+        "childUnder13": 1800,
+        "childOver13": 2200
+      },
+      "paymentMethods": ["bit", "bank_transfer"],
+      "bitPhone": "054-4968884",
+      "includes": [
+        "טיסות roundtrip",
+        "מלון 4 כוכבים",
+        "5 ימי סקי",
+        "הסעות",
+        "ארוחות"
+      ],
+      "url": "https://ski-tour.kapitours.co.il",
+      "subdomain": "ski-tour",
+      "image": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+      "featured": true,
+      "published": false
+    },
+    {
+      "id": "pesach-2025-04",
+      "name": "פסח בים התיכון",
+      "nameRu": "Пасха в Средиземном море",
+      "description": "7 ימי פסח יוקרתי באי יווני עם מלון כוכב וכל הישר. קשר עם קהילה דתית",
+      "descriptionRu": "7 дней Пасхи на греческом острове, отель 5*, все включено. Контакт с религиозной общиной",
+      "date": "2025-04-14",
+      "dateEnd": "2025-04-21",
+      "time": "טיסה מתל אביב",
+      "category": "holidays",
+      "languages": ["he", "ru"],
+      "maxParticipants": 60,
+      "pricing": {
+        "adult": 4500,
+        "childUnder13": 3200,
+        "childOver13": 4000
+      },
+      "paymentMethods": ["bit", "bank_transfer", "credit"],
+      "bitPhone": "054-4968884",
+      "includes": [
+        "טיסות אל ובחזרה",
+        "מלון 5 כוכבים על הים",
+        "כל הארוחות",
+        "ניתוח דתי",
+        "טיולים מודרכים"
+      ],
+      "url": "https://pesach-tour.kapitours.co.il",
+      "subdomain": "pesach-tour",
+      "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400",
+      "featured": true,
+      "published": false
+    },
+    {
+      "id": "summer-2025-07",
+      "name": "קיץ באירופה - 10 ימים",
+      "nameRu": "Лето в Европе - 10 дней",
+      "description": "טור של 4 ערים - פריז, אמסטרדם, זיורייך וברן. מלונות מקסימים, תיירות מלאה",
+      "descriptionRu": "Тур по 4 городам - Париж, Амстердам, Цюрих и Берн. Отличные отели, полная туристическая программа",
+      "date": "2025-07-20",
+      "dateEnd": "2025-07-30",
+      "time": "מנתניה 05:00",
+      "category": "summer",
+      "languages": ["he", "ru"],
+      "maxParticipants": 35,
+      "pricing": {
+        "adult": 3200,
+        "childUnder13": 2400,
+        "childOver13": 2900
+      },
+      "paymentMethods": ["bit", "bank_transfer"],
+      "bitPhone": "054-4968884",
+      "includes": [
+        "טיסות roundtrip",
+        "מלונות מרכזיים",
+        "9 ארוחות בוקר",
+        "5 ארוחות ערב",
+        "הסעות וטיול מלא",
+        "מדריך קבוע"
+      ],
+      "url": "https://summer-tour.kapitours.co.il",
+      "subdomain": "summer-tour",
+      "image": "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400",
+      "featured": true,
+      "published": false
+    },
+    {
+      "id": "women-2025-03",
+      "name": "טיול נשים לפולין",
+      "nameRu": "Тур для женщин в Польшу",
+      "description": "טיול בחד המיני לנשים בלבד. קניות, סוגי, טאלים, היסטוריה וקהילה",
+      "descriptionRu": "Однополое путешествие только для женщин. Шопинг, веселье, развлечения, история и сообщество",
+      "date": "2025-03-10",
+      "dateEnd": "2025-03-17",
+      "time": "מנתניה 07:00",
+      "category": "special",
+      "languages": ["he", "ru"],
+      "maxParticipants": 30,
+      "pricing": {
+        "adult": 2200,
+        "childUnder13": 1500,
+        "childOver13": 2000
+      },
+      "paymentMethods": ["bit", "bank_transfer"],
+      "bitPhone": "054-4968884",
+      "url": "https://poland-women.kapitours.co.il",
+      "subdomain": "poland-women",
+      "image": "https://images.unsplash.com/photo-1529995326539-c8100fd59e7e?w=400",
+      "featured": false,
+      "published": true
+    }
+  ],
+  "categories": {
+    "festivals": {
+      "name": "טיולי חגים",
+      "nameRu": "Праздничные туры",
+      "icon": "🎉"
+    },
+    "skiing": {
+      "name": "טיולי סקי",
+      "nameRu": "Лыжные туры",
+      "icon": "⛷️"
+    },
+    "holidays": {
+      "name": "חגים",
+      "nameRu": "Праздники",
+      "icon": "✡️"
+    },
+    "summer": {
+      "name": "קיץ",
+      "nameRu": "Лето",
+      "icon": "☀️"
+    },
+    "special": {
+      "name": "מיוחד",
+      "nameRu": "Специальный",
+      "icon": "⭐"
+    }
+  }
+}
