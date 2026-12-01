@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import './App.css'
+import { saveToGoogleSheets } from './services/googleSheets'
+import { generateBitPaymentUrl } from './services/bitPayment'
+import { sendWhatsAppNotification as sendWhatsApp, notifyAdminNewRegistration as notifyAdmin } from './services/whatsappBot'
+import { AdminPanel } from './components/AdminPanel'
 
 interface Participant {
   name: string
@@ -33,8 +37,20 @@ function App() {
   })
   const [submitted, setSubmitted] = useState(false)
   const [participants, setParticipants] = useState<Participant[]>([])
+  const [showAdminPanel, setShowAdminPanel] = useState(false)
   const availableSpots = MAX_PARTICIPANTS - participants.length
   const isFull = availableSpots <= 0
+
+  // Keyboard shortcut: Ctrl+Shift+A ל-Admin Panel
+  useState(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.code === 'KeyA') {
+        setShowAdminPanel(prev => !prev)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   // עדכון השפה בכל הטופס כשהמשתמש משנה את בחירת הסקר
   const handleLanguageChange = (lang: 'he' | 'ru') => {
@@ -84,6 +100,7 @@ function App() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const { adultPrice, childPrice, total } = calculatePrice()
 
     const newParticipant: Participant = {
       ...formData,
@@ -92,6 +109,23 @@ function App() {
     }
 
     setParticipants([...participants, newParticipant])
+
+    // 1. שמור ל-Google Sheets
+    await saveToGoogleSheets(newParticipant)
+
+    // 2. שלח הודעה ל-WhatsApp למשתתף
+    await sendWhatsApp(newParticipant.phone, newParticipant.name, total, newParticipant.language)
+
+    // 3. הודע לאדמין
+    await notifyAdmin(newParticipant.name, newParticipant.phone, total, newParticipant.language)
+
+    // 4. צור קישור תשלום Bit
+    if (newParticipant.paymentMethod === 'bit') {
+      const orderId = `ORD-${Date.now()}`
+      const bitUrl = generateBitPaymentUrl(total, newParticipant.phone, orderId)
+      console.log('💳 Bit Payment URL:', bitUrl)
+    }
+
     setSubmitted(true)
     setTimeout(() => setSubmitted(false), 3000)
     setFormData({ name: '', phone: '', email: '', adults: 1, children: [], language: 'he', paymentMethod: 'bit' })
@@ -169,11 +203,32 @@ function App() {
       <header className="header">
         <div className="header-content">
           <h1 className="logo">KapiTours</h1>
-          <nav className="nav">
-            <a href="https://www.kapitours.co.il/" target="_blank" rel="noopener noreferrer">
-              {isHebrew ? 'חזור לאתר הרשמי' : 'Вернуться на основной сайт'}
-            </a>
-          </nav>
+
+          <div className="header-controls">
+            {/* Language Toggle */}
+            <div className="language-toggle-header">
+              <button
+                type="button"
+                className={`lang-btn-header ${siteLanguage === 'he' ? 'active' : ''}`}
+                onClick={() => handleLanguageChange('he')}
+              >
+                עברית
+              </button>
+              <button
+                type="button"
+                className={`lang-btn-header ${siteLanguage === 'ru' ? 'active' : ''}`}
+                onClick={() => handleLanguageChange('ru')}
+              >
+                Русский
+              </button>
+            </div>
+
+            <nav className="nav">
+              <a href="https://www.kapitours.co.il/" target="_blank" rel="noopener noreferrer">
+                {isHebrew ? 'חזור לאתר הרשמי' : 'На основной сайт'}
+              </a>
+            </nav>
+          </div>
         </div>
       </header>
 
@@ -264,25 +319,6 @@ function App() {
       <section className="registration">
         <div className="container">
           <h3>{isHebrew ? 'הצטרף לטיול' : 'Присоединиться к туру'}</h3>
-
-          <div className="language-toggle">
-            <button
-              type="button"
-              className={`lang-btn ${siteLanguage === 'he' ? 'active' : ''}`}
-              onClick={() => handleLanguageChange('he')}
-              title={isHebrew ? 'עברית' : 'Иврит'}
-            >
-              עברית
-            </button>
-            <button
-              type="button"
-              className={`lang-btn ${siteLanguage === 'ru' ? 'active' : ''}`}
-              onClick={() => handleLanguageChange('ru')}
-              title={isHebrew ? 'רוסית' : 'Русский'}
-            >
-              Русский
-            </button>
-          </div>
 
           <form onSubmit={handleSubmit} className="form">
             <div className="form-group">
@@ -601,6 +637,15 @@ function App() {
           </div>
         </section>
       )}
+
+      {/* Admin Panel - Open with Ctrl+Shift+A */}
+      <AdminPanel
+        participants={participants}
+        isOpen={showAdminPanel}
+        onClose={() => setShowAdminPanel(false)}
+        onExportCSV={exportToCSV}
+        onPrint={printReport}
+      />
 
       {/* Footer */}
       <footer className="footer">

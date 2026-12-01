@@ -39,22 +39,63 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
+  gap: 20px;
 }
 
 .logo {
   font-size: 24px;
   font-weight: bold;
   color: #667eea;
+  flex-shrink: 0;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.language-toggle-header {
+  display: flex;
+  gap: 8px;
+}
+
+.lang-btn-header {
+  padding: 8px 14px;
+  border: 2px solid #667eea;
+  background: white;
+  color: #667eea;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.lang-btn-header.active {
+  background: #667eea;
+  color: white;
+}
+
+.lang-btn-header:hover {
+  transform: scale(1.05);
+}
+
+.nav {
+  display: flex;
 }
 
 .nav a {
   color: #667eea;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 13px;
   transition: color 0.3s;
+  white-space: nowrap;
 }
 
 .nav a:hover {
