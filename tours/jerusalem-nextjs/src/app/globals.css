@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+/* Brand tokens, taken from kapitours.co.il (blue #0C4DA2, logo cyan #3DCCF7). */
+:root {
+  --background: #f7f5f0;
+  --foreground: #1c1b19;
+  --muted: #6b675f;
+  --surface: #ffffff;
+  --border: #e2ddd3;
+  --ink: #111a26;
+  --accent: #0c4da2;
+  --accent-foreground: #ffffff;
+  --brand-cyan: #3dccf7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --font-sans: var(--font-heebo);
+  --font-serif: var(--font-frank-ruhl);
+
+  /* Page-load entrance: fade in while rising a little. */
+  --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+}
+
+body {
+  /* Nothing may widen the page sideways (e.g. the 3D cards mid-burst).
+     clip, unlike hidden, keeps position: sticky working. */
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-heebo), system-ui, sans-serif;
+}
+
+/* Header logo at rest: laid out at its full 500px width and scaled down to
+   the bar's slot (h-9 / md:h-11 at 500:142). On the home page GSAP takes over
+   this transform to fly it in from the hero. */
+.logo-mark {
+  transform: translate(-50%, -50%) scale(0.2535);
+}
+
+/* Keeps each logo image on its own GPU layer, so the browser doesn't repaint
+   it at the small size once it stops moving. That repaint averages the thin
+   white tagline into the dark bar, and it visibly dims a moment after docking. */
+.logo-mark img {
+  will-change: transform;
+}
+
+@media (min-width: 48rem) {
+  .logo-mark {
+    transform: translate(-50%, -50%) scale(0.3099);
+  }
+}
+
+/* Hidden until GSAP has placed it in the hero (see SiteHeader). */
+.logo-mark[data-dock-pending] {
+  opacity: 0;
+}
+
+/* Phones: as the hero's logo nears the header bar it rolls up like a carpet
+   while the bar's logo unrolls in step. Both run on the browser's own scroll
+   timeline (no JavaScript), so they keep pace with native touch scrolling.
+   Browsers without scroll timelines fall back to a simple fade (SiteHeader).
+   Only on the home page (data-rolls): elsewhere there is no hero logo, and
+   Safari leaves the bar's logo stuck at the start of the unroll. */
+@media (max-width: 47.999rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body {
+      timeline-scope: --hero-logo;
+    }
+
+    [data-logo-dock] {
+      view-timeline: --hero-logo block;
+    }
+
+    [data-logo-dock] > img,
+    .logo-mark[data-rolls] > span {
+      transform-origin: 50% 0;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: --hero-logo;
+      /* "cover" runs from the logo's top at the bottom of the screen to its
+         bottom at the top. 68%–86% is roughly from a quarter of the way down
+         the screen until it reaches the header bar. */
+      animation-range: cover 68% cover 86%;
+    }
+
+    [data-logo-dock] > img {
+      animation-name: logo-roll-up;
+    }
+
+    .logo-mark[data-rolls] > span {
+      animation-name: logo-unroll;
+    }
+  }
+}
+
+@keyframes logo-roll-up {
+  to {
+    opacity: 0;
+    transform: perspective(500px) rotateX(80deg) scaleY(0.4);
+  }
+}
+
+@keyframes logo-unroll {
+  from {
+    opacity: 0;
+    transform: perspective(500px) rotateX(-90deg);
+  }
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-frank-ruhl), serif;
+}
+
+/* Footer contact buttons (components/SocialLinks.tsx). They pop in one after
+   another once in view, then on hover the circle fills with the platform's
+   colour (--brand) and the icon plays its own small animation (--wiggle). */
+.social-item {
+  opacity: 0;
+  transform: translateY(1.25rem) scale(0.6);
+  transition:
+    opacity 0.5s ease-out,
+    transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--i) * 90ms);
+}
+[data-shown] > .social-item {
+  opacity: 1;
+  transform: none;
+}
+.social-circle {
+  transition:
+    transform 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+}
+.social-fill {
+  background: var(--brand);
+  transform: scale(0);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.social-icon {
+  color: var(--brand);
+  transition: color 0.3s;
+}
+.social-link:is(:hover, :focus-visible) .social-circle {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px -10px var(--brand);
+}
+.social-link:focus-visible .social-circle {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.social-link:is(:hover, :focus-visible) .social-fill {
+  transform: scale(1);
+}
+.social-link:is(:hover, :focus-visible) .social-icon {
+  color: var(--on);
+  animation: var(--wiggle) 0.7s ease-in-out;
+}
+.social-link:is(:hover, :focus-visible) > span:last-child {
+  color: #fff;
+}
+/* WhatsApp, the main way to reach the agent, sends out a few soft rings. */
+.social-ping {
+  border: 2px solid var(--brand);
+  opacity: 0;
+}
+[data-shown] .social-ping {
+  animation: social-ping 2.2s ease-out 1s 3;
+}
+
+@keyframes social-ping {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes social-pop {
+  30% {
+    transform: scale(1.25) rotate(-10deg);
+  }
+  60% {
+    transform: scale(0.92) rotate(6deg);
+  }
+}
+@keyframes social-ring {
+  10%, 50% {
+    transform: rotate(-16deg);
+  }
+  30%, 70% {
+    transform: rotate(16deg);
+  }
+  90% {
+    transform: rotate(0);
+  }
+}
+@keyframes social-bounce {
+  30% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+  55% {
+    transform: translateY(1px);
+  }
+  75% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes social-flip {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .social-ping {
+    display: none;
+  }
+  .social-link .social-icon {
+    animation: none !important;
+  }
+  .social-circle,
+  .social-fill {
+    transition: none;
+  }
+}
