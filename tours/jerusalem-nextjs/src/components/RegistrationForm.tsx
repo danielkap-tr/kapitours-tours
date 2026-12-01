@@ -157,7 +157,7 @@ ${formData.notes ? `\n📝 הערות: ${formData.notes}` : ""}`;
           value={formData.email}
           onChange={handleChange}
           className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none"
-          placeholder="דוא"ל@example.com"
+          placeholder="דוא״ל@example.com"
         />
       </div>
 
