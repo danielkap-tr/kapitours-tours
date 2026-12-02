@@ -353,7 +353,7 @@ export function Itinerary() {
                 >
                   <h3 className="text-3xl font-bold md:text-5xl">{localized.title}</h3>
                   <ul className="mt-5 flex flex-wrap gap-2">
-                    {localized.places.map((place) => (
+                    {localized.places.map((place: string) => (
                       <li
                         key={place}
                         className="rounded-full border border-white/15 px-3 py-1 text-sm text-white/80"

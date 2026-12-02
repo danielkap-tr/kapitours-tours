@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { site } from "@/content/site";
-import { translations, type Locale, type Translation } from "@/content/translations";
+import { translations, type Locale } from "@/content/translations";
 
 const STORAGE_KEY = "kapitours-lang";
 
@@ -10,7 +10,7 @@ type LanguageContextValue = {
   locale: Locale;
   setLocale: (next: Locale) => void;
   toggleLocale: () => void;
-  t: Translation;
+  t: any;
 };
 
 const LanguageContext = createContext<LanguageContextValue>({

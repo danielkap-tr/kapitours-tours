@@ -85,7 +85,7 @@ function PriceCard({ wide = false, className = "" }: { wide?: boolean; className
         <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-white/80">{t.included.payments}</p>
         <p className="mt-4 text-sm font-bold">{t.included.notIncludedLabel}</p>
         <ul className="mt-1.5 grid gap-1 text-sm text-white/60">
-          {t.included.notIncluded.map((item) => (
+          {t.included.notIncluded.map((item: string) => (
             <li key={item} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-px w-3 bg-white/40" />
               {item}
@@ -249,7 +249,7 @@ export function Included() {
                   ref={ringRef}
                   className="relative aspect-[3/4] w-52 [transform-style:preserve-3d] md:w-64 [@media(max-height:760px)]:w-44"
                 >
-                  {t.included.items.map((item) => (
+                  {t.included.items.map((item: any) => (
                     <div
                       key={item.icon}
                       data-ring-card
@@ -318,7 +318,7 @@ export function Included() {
         <h2 className="text-4xl font-bold md:text-6xl">{t.included.heading}</h2>
         <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-10">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {t.included.items.map((item) => (
+            {t.included.items.map((item: any) => (
               <li key={item.icon} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                 <Icon name={item.icon} className="size-9 rounded-xl bg-brand-cyan/15 p-1.5" />
                 <h3 className="mt-4 font-sans text-lg font-bold">{item.title}</h3>
