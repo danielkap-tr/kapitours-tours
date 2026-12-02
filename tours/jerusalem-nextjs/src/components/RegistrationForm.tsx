@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { site } from "@/content/site";
+import { useLanguage } from "@/lib/i18n";
 
 type Confirmation = {
   name: string;
@@ -12,6 +12,7 @@ type Confirmation = {
 };
 
 export function RegistrationForm() {
+  const { locale, t } = useLanguage();
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -40,7 +41,6 @@ export function RegistrationForm() {
     const totalPrice = adultsCount * 30 + childrenCount * 20;
 
     try {
-      // Submit to backend API
       const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -53,6 +53,7 @@ export function RegistrationForm() {
           childrenDetails: [],
           notes: formData.notes,
           totalPrice,
+          locale,
         }),
       });
 
@@ -68,7 +69,7 @@ export function RegistrationForm() {
       setFormData({ name: "", phone: "", email: "", adults: "1", children: "0", notes: "" });
     } catch (error) {
       console.error("Registration error:", error);
-      setErrorMessage("שגיאה בשמירת הרישום. אנא נסו שוב.");
+      setErrorMessage(t.registrationForm.errorSave);
     } finally {
       setSubmitting(false);
     }
@@ -80,12 +81,15 @@ export function RegistrationForm() {
         role="status"
         className="flex flex-col items-start gap-4 rounded-3xl bg-white/10 p-6 ring-1 ring-brand-cyan/40 backdrop-blur-sm md:p-8"
       >
-        <p className="text-3xl font-bold text-brand-cyan">תודה על ההרשמה!</p>
+        <p className="text-3xl font-bold text-brand-cyan">{t.registrationForm.thankYouTitle}</p>
         <p className="text-white/90 leading-relaxed">
-          {confirmation.name}, ההרשמה שלך ל<strong>{site.tripName}</strong> התקבלה בהצלחה.
+          {confirmation.name}, {t.registrationForm.thankYouPrefix}
+          <strong>{t.tripName}</strong>
+          {locale === "he" ? " " : ""}
+          {t.registrationForm.thankYouSuffix}
         </p>
         <p className="text-sm text-white/75 leading-relaxed">
-          אישור הרשמה נשלח לכתובת{" "}
+          {t.registrationForm.emailSentNotice}{" "}
           <span dir="ltr" className="font-bold text-white">
             {confirmation.email}
           </span>
@@ -93,17 +97,19 @@ export function RegistrationForm() {
         </p>
         <div className="w-full rounded-xl bg-white/5 p-4 text-sm text-white/80 space-y-1">
           <p>
-            משתתפים: {confirmation.adults} מבוגרים
-            {confirmation.children > 0 ? ` · ${confirmation.children} ילדים (עד גיל 12)` : ""}
+            {t.registrationForm.participantsLabel} {t.registrationForm.adultsCount(confirmation.adults)}
+            {confirmation.children > 0 ? ` · ${t.registrationForm.childrenCount(confirmation.children)}` : ""}
           </p>
-          <p className="font-bold text-white">סה&quot;כ לתשלום: ₪{confirmation.totalPrice}</p>
+          <p className="font-bold text-white">
+            {t.registrationForm.totalLabel} ₪{confirmation.totalPrice}
+          </p>
         </div>
         <button
           type="button"
           onClick={() => setConfirmation(null)}
           className="mt-2 text-sm text-brand-cyan underline underline-offset-4 hover:text-white"
         >
-          להרשמה נוספת
+          {t.registrationForm.registerAnother}
         </button>
       </div>
     );
@@ -113,7 +119,7 @@ export function RegistrationForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="name" className="block text-sm font-bold text-white mb-2">
-          שם מלא *
+          {t.registrationForm.fullName}
         </label>
         <input
           type="text"
@@ -123,13 +129,13 @@ export function RegistrationForm() {
           onChange={handleChange}
           required
           className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none"
-          placeholder="שמך"
+          placeholder={t.registrationForm.fullNamePlaceholder}
         />
       </div>
 
       <div>
         <label htmlFor="phone" className="block text-sm font-bold text-white mb-2">
-          טלפון *
+          {t.registrationForm.phone}
         </label>
         <input
           type="tel"
@@ -138,14 +144,17 @@ export function RegistrationForm() {
           value={formData.phone}
           onChange={handleChange}
           required
-          className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none"
+          dir="ltr"
+          className={`w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none ${
+            locale === "he" ? "text-right" : "text-left"
+          }`}
           placeholder="050-1234567"
         />
       </div>
 
       <div>
         <label htmlFor="email" className="block text-sm font-bold text-white mb-2">
-          דוא"ל *
+          {t.registrationForm.email}
         </label>
         <input
           type="email"
@@ -154,15 +163,18 @@ export function RegistrationForm() {
           value={formData.email}
           onChange={handleChange}
           required
-          className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none"
-          placeholder="דוא״ל@example.com"
+          dir="ltr"
+          className={`w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none ${
+            locale === "he" ? "text-right" : "text-left"
+          }`}
+          placeholder={t.registrationForm.emailPlaceholder}
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="adults" className="block text-sm font-bold text-white mb-2">
-            מבוגרים *
+            {t.registrationForm.adults}
           </label>
           <select
             id="adults"
@@ -173,7 +185,7 @@ export function RegistrationForm() {
           >
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <option key={n} value={n} className="bg-ink">
-                {n} {n === 1 ? "מבוגר" : "מבוגרים"}
+                {t.registrationForm.adultOption(n)}
               </option>
             ))}
           </select>
@@ -181,7 +193,7 @@ export function RegistrationForm() {
 
         <div>
           <label htmlFor="children" className="block text-sm font-bold text-white mb-2">
-            ילדים (עד גיל 12)
+            {t.registrationForm.children}
           </label>
           <select
             id="children"
@@ -192,7 +204,7 @@ export function RegistrationForm() {
           >
             {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
               <option key={n} value={n} className="bg-ink">
-                {n} {n === 0 ? "אין ילדים" : n === 1 ? "ילד (עד גיל 12)" : "ילדים (עד גיל 12)"}
+                {t.registrationForm.childOption(n)}
               </option>
             ))}
           </select>
@@ -201,7 +213,7 @@ export function RegistrationForm() {
 
       <div>
         <label htmlFor="notes" className="block text-sm font-bold text-white mb-2">
-          הערות / שאלות
+          {t.registrationForm.notes}
         </label>
         <textarea
           id="notes"
@@ -210,7 +222,7 @@ export function RegistrationForm() {
           onChange={handleChange}
           rows={2}
           className="w-full px-4 py-2 rounded bg-white/10 border border-white/20 text-white placeholder-white/50 focus:border-brand-cyan focus:outline-none resize-none"
-          placeholder="כל מה שרוצים שנדע..."
+          placeholder={t.registrationForm.notesPlaceholder}
         />
       </div>
 
@@ -225,12 +237,10 @@ export function RegistrationForm() {
         disabled={submitting}
         className="w-full rounded-full bg-brand-cyan px-6 py-3 font-bold text-ink transition-colors hover:bg-white mt-6 disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {submitting ? "שולח..." : "הרשמה"}
+        {submitting ? t.registrationForm.submitting : t.registrationForm.submit}
       </button>
 
-      <p className="text-xs text-white/60 text-center">
-        * שדות חובה • מחיר: ₪30 מבוגר, ₪20 ילד עד גיל 12
-      </p>
+      <p className="text-xs text-white/60 text-center">{t.registrationForm.footerNote}</p>
     </form>
   );
 }

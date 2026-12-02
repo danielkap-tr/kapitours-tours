@@ -23,8 +23,8 @@
   --color-brand-cyan: var(--brand-cyan);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-heebo);
-  --font-serif: var(--font-frank-ruhl);
+  --font-sans: var(--font-heebo), var(--font-rubik), system-ui, sans-serif;
+  --font-serif: var(--font-frank-ruhl), var(--font-rubik), Georgia, serif;
 
   /* Page-load entrance: fade in while rising a little. */
   --animate-rise: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -42,7 +42,7 @@ body {
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-heebo), system-ui, sans-serif;
+  font-family: var(--font-heebo), var(--font-rubik), system-ui, sans-serif;
 }
 
 /* Header logo at rest: laid out at its full 500px width and scaled down to

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { tripInfo } from "@/content/trip";
+import { useLanguage } from "@/lib/i18n";
 
 type Registration = {
   id: string;
@@ -17,6 +18,7 @@ type Registration = {
 };
 
 export default function AdminDashboard() {
+  const { locale, t } = useLanguage();
   const [adminPassword, setAdminPassword] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -33,14 +35,14 @@ export default function AdminDashboard() {
       });
 
       if (res.status === 401) {
-        setError("סיסמה שגויה");
+        setError(t.admin.wrongPassword);
         setIsAuthenticated(false);
         return;
       }
 
       const body = await res.json();
       if (!res.ok) {
-        setError(body.error || "שגיאה בטעינת הרשומים");
+        setError(body.error || t.admin.loadError);
         setIsAuthenticated(true);
         setAuthPassword(pwd);
         return;
@@ -50,7 +52,7 @@ export default function AdminDashboard() {
       setIsAuthenticated(true);
       setAuthPassword(pwd);
     } catch {
-      setError("שגיאה בחיבור לשרת");
+      setError(t.admin.serverError);
     } finally {
       setLoading(false);
     }
@@ -62,9 +64,11 @@ export default function AdminDashboard() {
   };
 
   const handleExportCsv = () => {
-    const headers = ["תאריך", "שם", "טלפון", "דוא\"ל", "מבוגרים", "ילדים (עד גיל 12)", "סכום", "הערות"];
+    const c = t.admin.columns;
+    const headers = [c.date, c.name, c.phone, c.email, c.adults, c.children, c.amount, c.notes];
+    const dateLocale = locale === "ru" ? "ru-RU" : "he-IL";
     const rows = registrations.map((r) => [
-      new Date(r.created_at).toLocaleString("he-IL"),
+      new Date(r.created_at).toLocaleString(dateLocale),
       r.name,
       r.phone,
       r.email || "",
@@ -90,19 +94,19 @@ export default function AdminDashboard() {
   };
 
   const seatsLeftText = (left: number) =>
-    left <= 0 ? "המסע מלא" : left === 1 ? "נותר מקום פנוי אחד" : `נותרו ${left} מקומות פנויים`;
+    left <= 0 ? t.admin.seatsFull : left === 1 ? t.admin.seatOneLeft : t.admin.seatsLeft(left);
 
   if (!isAuthenticated) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <form onSubmit={handleLogin} className="w-full max-w-sm rounded-lg bg-surface p-8 shadow-lg">
-          <h1 className="mb-6 text-2xl font-bold text-ink">ניהול המסע - כניסת אדמינים</h1>
+          <h1 className="mb-6 text-2xl font-bold text-ink">{t.admin.dashboardLoginTitle}</h1>
           <div className="space-y-4">
             <input
               type="password"
               value={adminPassword}
               onChange={(e) => setAdminPassword(e.target.value)}
-              placeholder="הכנס סיסמה"
+              placeholder={t.admin.passwordPlaceholder}
               required
               className="w-full rounded border border-border px-4 py-2"
             />
@@ -112,7 +116,7 @@ export default function AdminDashboard() {
               disabled={loading}
               className="w-full rounded bg-brand-cyan px-4 py-2 font-bold text-ink hover:opacity-90 disabled:opacity-60"
             >
-              {loading ? "מתחבר..." : "כניסה"}
+              {loading ? t.admin.connecting : t.admin.login}
             </button>
           </div>
         </form>
@@ -128,20 +132,20 @@ export default function AdminDashboard() {
     <div className="min-h-screen bg-background p-8 pt-24">
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-4xl font-bold text-ink">📊 לוח בקרה של מנהל</h1>
+          <h1 className="text-4xl font-bold text-ink">{t.admin.dashboardTitle}</h1>
           <div className="flex gap-3">
             <button
               onClick={() => loadRegistrations(authPassword)}
               disabled={loading}
               className="rounded border border-border bg-surface px-4 py-2 text-sm font-bold text-ink hover:bg-gray-100"
             >
-              {loading ? "מרענן..." : "רענון"}
+              {loading ? t.admin.refreshing : t.admin.refresh}
             </button>
             <Link
               href="/admin/registrations"
               className="rounded bg-ink px-4 py-2 text-sm font-bold text-white hover:opacity-90"
             >
-              צפייה בטבלת הרשומים
+              {t.admin.viewTable}
             </Link>
           </div>
         </div>
@@ -153,23 +157,23 @@ export default function AdminDashboard() {
         <div className="grid gap-6">
           {/* Seats Info Card */}
           <div className="rounded-lg bg-surface p-6 shadow-lg">
-            <h2 className="mb-4 text-2xl font-bold text-ink">📍 מידע על הטיול</h2>
+            <h2 className="mb-4 text-2xl font-bold text-ink">{t.admin.tripInfoTitle}</h2>
             <div className="space-y-3">
               <p className="text-lg">
-                <strong>תאריך:</strong> {tripInfo.dates.days} {tripInfo.dates.month}
+                <strong>{t.admin.dateLabel}</strong> {t.dates.days} {t.dates.month}
               </p>
               <p className="text-lg">
-                <strong>שעות:</strong> {tripInfo.time}
+                <strong>{t.admin.hoursLabel}</strong> <span dir="ltr">{tripInfo.time}</span>
               </p>
               <p className="text-lg">
-                <strong>יציאה:</strong> מ{tripInfo.departureLocation}
+                <strong>{t.admin.departureLabel}</strong> {t.departureLocation}
               </p>
             </div>
           </div>
 
           {/* Seats Status Card */}
           <div className="rounded-lg bg-surface p-6 shadow-lg">
-            <h2 className="mb-4 text-2xl font-bold text-ink">🪑 סטטוס מקומות</h2>
+            <h2 className="mb-4 text-2xl font-bold text-ink">{t.admin.seatsStatusTitle}</h2>
             <div className="space-y-4">
               <div>
                 <p className="mb-2 text-lg font-bold text-brand-cyan">{seatsLeftText(seatsLeft)}</p>
@@ -188,13 +192,13 @@ export default function AdminDashboard() {
 
               {seatsLeft === 0 && (
                 <div className="rounded bg-red-100 p-4 text-red-800">
-                  ⚠️ <strong>אזהרה:</strong> הטיול מלא! אין עוד מקומות פנויים.
+                  ⚠️ <strong>{t.admin.fullWarningTitle}</strong> {t.admin.fullWarningText}
                 </div>
               )}
 
               {seatsLeft <= 3 && seatsLeft > 0 && (
                 <div className="rounded bg-yellow-100 p-4 text-yellow-800">
-                  ⚠️ <strong>הערה:</strong> רק {seatsLeft} מקום(ות) פנוי(ים) נשארו!
+                  ⚠️ <strong>{t.admin.fewLeftTitle}</strong> {t.admin.fewLeftText(seatsLeft)}
                 </div>
               )}
             </div>
@@ -202,9 +206,9 @@ export default function AdminDashboard() {
 
           {/* Export Data Card */}
           <div className="rounded-lg bg-surface p-6 shadow-lg">
-            <h2 className="mb-4 text-2xl font-bold text-ink">📥 ייצוא נתונים</h2>
+            <h2 className="mb-4 text-2xl font-bold text-ink">{t.admin.exportTitle}</h2>
             <p className="mb-4 text-gray-600">
-              ייצוא רשימת כל הרשומים ({registrations.length} הרשמות, {totalParticipants} משתתפים) לקובץ Excel / CSV
+              {t.admin.exportDescription(registrations.length, totalParticipants)}
             </p>
             <div className="flex flex-wrap gap-3">
               <button
@@ -212,13 +216,13 @@ export default function AdminDashboard() {
                 disabled={registrations.length === 0}
                 className="rounded bg-brand-cyan px-4 py-2 font-bold text-ink hover:opacity-90 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
               >
-                ייצוא רשימה ל-Excel (CSV)
+                {t.admin.exportCsv}
               </button>
               <Link
                 href="/admin/registrations"
                 className="rounded border border-border px-4 py-2 font-bold text-ink hover:bg-gray-100"
               >
-                פתיחת דוח רשומים מלא
+                {t.admin.openFullReport}
               </Link>
             </div>
           </div>
@@ -233,7 +237,7 @@ export default function AdminDashboard() {
           }}
           className="mt-8 rounded bg-red-500 px-4 py-2 font-bold text-white hover:bg-red-600"
         >
-          התנתקות
+          {t.admin.logout}
         </button>
       </div>
     </div>

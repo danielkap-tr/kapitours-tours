@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { itinerary, stops, type StopId } from "@/content/trip";
 import { JERUSALEM_MAP } from "@/content/jerusalem-map";
+import { useLanguage } from "@/lib/i18n";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,6 +75,7 @@ const stopState = (stop: (typeof mapStops)[number], current: number): State =>
   stop.firstVisit > current ? "upcoming" : route[current].id === stop.id ? "active" : "visited";
 
 export function Itinerary() {
+  const { t } = useLanguage();
   const rootRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const routeRef = useRef<SVGPathElement>(null);
@@ -217,7 +219,7 @@ export function Itinerary() {
                   data-state={cardState(i, 0)}
                   className="absolute bottom-3 left-4 text-[10px] text-white/50 opacity-0 transition-opacity duration-[1200ms] data-[state=active]:opacity-100 md:text-xs"
                 >
-                  צילום: <span dir="ltr">{day.image.credit}</span>
+                  {t.itinerary.photoCredit} <span dir="ltr">{day.image.credit}</span>
                 </p>
               ),
           )}
@@ -225,10 +227,8 @@ export function Itinerary() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-5 pt-24 md:px-8 md:pt-32">
-        <h2 className="text-4xl font-bold md:text-6xl">המסלול</h2>
-        <p className="mt-4 max-w-xl text-lg text-white/70">
-          סיור חנוכיות בירושלים. גבעת התחמושת, העיר העתיקה והכותל המערבי.
-        </p>
+        <h2 className="text-4xl font-bold md:text-6xl">{t.itinerary.heading}</h2>
+        <p className="mt-4 max-w-xl text-lg text-white/70">{t.itinerary.subtitle}</p>
 
         <div className="mt-10 grid gap-x-16 md:mt-4 md:grid-cols-[1.1fr_1fr]">
           {/* The map stays in view, below the header bar (h-20), while the day
@@ -301,7 +301,7 @@ export function Itinerary() {
                     <span
                       className={`absolute hidden text-[10px] whitespace-nowrap text-white/45 transition-colors group-data-[state=active]:block md:block duration-500 group-data-[state=active]:font-bold group-data-[state=active]:text-white group-data-[state=visited]:text-white/75 md:text-sm ${LABEL_POSITION[LABEL_SIDE[stop.id] ?? "left"]}`}
                     >
-                      {stop.name}
+                      {t.itinerary.stops[stop.id]}
                     </span>
                   </div>
                 ))}
@@ -338,27 +338,34 @@ export function Itinerary() {
           </div>
 
           <ol ref={listRef} className="relative -mt-40 md:mt-0">
-            {itinerary.map((day, i) => (
-              <li
-                key={day.day}
-                data-day-card
-                data-state={cardState(i, 0)}
-                className="flex min-h-[75svh] flex-col justify-center py-10 opacity-30 transition-opacity duration-700 data-[state=active]:opacity-100 motion-reduce:transition-none max-md:[text-shadow:0_2px_16px_rgba(0,0,0,.7)] md:min-h-[80svh]"
-              >
-                <h3 className="text-3xl font-bold md:text-5xl">{day.title}</h3>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {day.places.map((place) => (
-                    <li
-                      key={place}
-                      className="rounded-full border border-white/15 px-3 py-1 text-sm text-white/80"
-                    >
-                      {place}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/75">{day.text}</p>
-              </li>
-            ))}
+            {itinerary.map((day, i) => {
+              const localized = t.itinerary.days[i] ?? {
+                title: day.title,
+                places: day.places,
+                text: day.text,
+              };
+              return (
+                <li
+                  key={day.day}
+                  data-day-card
+                  data-state={cardState(i, 0)}
+                  className="flex min-h-[75svh] flex-col justify-center py-10 opacity-30 transition-opacity duration-700 data-[state=active]:opacity-100 motion-reduce:transition-none max-md:[text-shadow:0_2px_16px_rgba(0,0,0,.7)] md:min-h-[80svh]"
+                >
+                  <h3 className="text-3xl font-bold md:text-5xl">{localized.title}</h3>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {localized.places.map((place) => (
+                      <li
+                        key={place}
+                        className="rounded-full border border-white/15 px-3 py-1 text-sm text-white/80"
+                      >
+                        {place}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/75">{localized.text}</p>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </div>

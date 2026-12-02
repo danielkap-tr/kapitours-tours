@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { site } from "@/content/site";
 import { tripInfo } from "@/content/trip";
+import { translations, type Locale } from "@/content/translations";
 
 type RegistrationData = {
   name: string;
@@ -12,6 +13,7 @@ type RegistrationData = {
   childrenDetails?: Array<{ name?: string; age: string }>;
   notes: string;
   totalPrice: number;
+  locale?: Locale;
 };
 
 function escapeHtml(value: string): string {
@@ -127,6 +129,7 @@ export async function POST(request: NextRequest) {
             children: data.children,
             totalPrice: data.totalPrice,
             notes: data.notes?.trim() || "",
+            paymentStatus: "ממתין לתשלום",
           }),
         });
         if (!sheetRes.ok) {
@@ -163,7 +166,32 @@ export async function POST(request: NextRequest) {
         </div>
       `;
 
-      const customerHtml = `
+      const customerLocale: Locale = data.locale === "ru" ? "ru" : "he";
+      const ct = translations[customerLocale];
+      const customerSubject =
+        customerLocale === "ru"
+          ? `Подтверждение регистрации — ${ct.tripName}`
+          : `אישור הרשמה - ${ct.tripName}`;
+
+      const customerHtml =
+        customerLocale === "ru"
+          ? `
+        <div dir="ltr" style="font-family: Arial, sans-serif; line-height: 1.7; color: #111827;">
+          <h2 style="margin-bottom: 12px;">Спасибо за регистрацию на «${escapeHtml(ct.tripName)}»!</h2>
+          <p>Здравствуйте, ${safeName}!</p>
+          <p>Мы получили вашу заявку и будем рады видеть вас на экскурсии.</p>
+          <div style="background: #f3f4f6; padding: 16px; border-radius: 12px; margin: 16px 0;">
+            <p style="margin: 4px 0;"><strong>Дата:</strong> ${ct.dates.days} ${ct.dates.month}</p>
+            <p style="margin: 4px 0;"><strong>Время:</strong> ${tripInfo.time}</p>
+            <p style="margin: 4px 0;"><strong>Выезд:</strong> от ${escapeHtml(ct.departureLocation)}</p>
+            <p style="margin: 4px 0;"><strong>Участники:</strong> ${ct.registrationForm.adultsCount(data.adults)}${data.children > 0 ? `, ${ct.registrationForm.childrenCount(data.children)}` : ""}</p>
+            <p style="margin: 4px 0;"><strong>Итого к оплате:</strong> ₪${data.totalPrice}</p>
+          </div>
+          <p>По любым вопросам обращайтесь по телефону <span dir="ltr">${site.contact.phone}</span> или по почте ${site.contact.email}.</p>
+          <p style="margin-top: 16px;">С уважением,<br />Команда ${escapeHtml(site.businessName)}</p>
+        </div>
+      `
+          : `
         <div dir="rtl" style="font-family: Arial, sans-serif; line-height: 1.7; color: #111827;">
           <h2 style="margin-bottom: 12px;">תודה על ההרשמה ל${escapeHtml(site.tripName)}!</h2>
           <p>שלום ${safeName},</p>
@@ -194,7 +222,7 @@ export async function POST(request: NextRequest) {
           from: emailFrom,
           to: data.email.trim(),
           replyTo: site.contact.email,
-          subject: `אישור הרשמה - ${site.tripName}`,
+          subject: customerSubject,
           html: customerHtml,
         }),
       ]);

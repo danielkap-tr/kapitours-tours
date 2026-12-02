@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, type CSSProperties, type ComponentType } from "react";
 import { site } from "@/content/site";
+import { useLanguage } from "@/lib/i18n";
 import { FacebookIcon, MailIcon, PhoneIcon, WhatsAppIcon } from "./icons";
 
-type Link = {
-  label: string;
+type SocialLinkItem = {
+  id: "whatsapp" | "phone" | "email" | "facebook";
   href: string;
   Icon: ComponentType<{ className?: string }>;
-  // Brand colour, icon colour on the filled circle, and the hover animation
-  // (keyframes in globals.css).
   brand: string;
   on: string;
   wiggle: string;
@@ -17,9 +16,9 @@ type Link = {
   ping?: boolean;
 };
 
-const LINKS: Link[] = [
+const LINKS: SocialLinkItem[] = [
   {
-    label: "WhatsApp",
+    id: "whatsapp",
     href: `https://wa.me/${site.contact.whatsapp}`,
     Icon: WhatsAppIcon,
     brand: "#25d366",
@@ -29,7 +28,7 @@ const LINKS: Link[] = [
     ping: true,
   },
   {
-    label: "טלפון",
+    id: "phone",
     href: `tel:${site.contact.phone}`,
     Icon: PhoneIcon,
     brand: "#3dccf7",
@@ -37,7 +36,7 @@ const LINKS: Link[] = [
     wiggle: "social-ring",
   },
   {
-    label: "מייל",
+    id: "email",
     href: `mailto:${site.contact.email}`,
     Icon: MailIcon,
     brand: "#9aa8ff",
@@ -45,7 +44,7 @@ const LINKS: Link[] = [
     wiggle: "social-bounce",
   },
   {
-    label: "פייסבוק",
+    id: "facebook",
     href: site.contact.facebook,
     Icon: FacebookIcon,
     brand: "#1877f2",
@@ -58,6 +57,7 @@ const LINKS: Link[] = [
 // Round contact buttons that pop in one after another when they scroll into
 // view, fill with the platform's colour on hover and play a small animation.
 export function SocialLinks() {
+  const { t } = useLanguage();
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -77,25 +77,28 @@ export function SocialLinks() {
 
   return (
     <ul ref={list} className="flex flex-wrap gap-4 md:gap-5">
-      {LINKS.map(({ label, href, Icon, brand, on, wiggle, external, ping }, i) => (
-        <li key={label} className="social-item" style={{ "--i": i } as CSSProperties}>
-          <a
-            href={href}
-            {...(external ? { target: "_blank", rel: "noopener" } : {})}
-            className="social-link flex flex-col items-center gap-2 outline-none"
-            style={{ "--brand": brand, "--on": on, "--wiggle": wiggle } as CSSProperties}
-          >
-            <span className="relative">
-              {ping && <span aria-hidden="true" className="social-ping absolute inset-0 rounded-full" />}
-              <span className="social-circle relative grid size-14 place-items-center overflow-hidden rounded-full bg-white/[.06] ring-1 ring-white/15">
-                <span aria-hidden="true" className="social-fill absolute inset-0 rounded-full" />
-                <Icon className="social-icon relative size-6" />
+      {LINKS.map(({ id, href, Icon, brand, on, wiggle, external, ping }, i) => {
+        const label = t.footer.social[id];
+        return (
+          <li key={id} className="social-item" style={{ "--i": i } as CSSProperties}>
+            <a
+              href={href}
+              {...(external ? { target: "_blank", rel: "noopener" } : {})}
+              className="social-link flex flex-col items-center gap-2 outline-none"
+              style={{ "--brand": brand, "--on": on, "--wiggle": wiggle } as CSSProperties}
+            >
+              <span className="relative">
+                {ping && <span aria-hidden="true" className="social-ping absolute inset-0 rounded-full" />}
+                <span className="social-circle relative grid size-14 place-items-center overflow-hidden rounded-full bg-white/[.06] ring-1 ring-white/15">
+                  <span aria-hidden="true" className="social-fill absolute inset-0 rounded-full" />
+                  <Icon className="social-icon relative size-6" />
+                </span>
               </span>
-            </span>
-            <span className="text-xs text-white/60 transition-colors">{label}</span>
-          </a>
-        </li>
-      ))}
+              <span className="text-xs text-white/60 transition-colors">{label}</span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }

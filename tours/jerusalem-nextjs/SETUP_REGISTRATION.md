@@ -20,7 +20,7 @@
 1. פתח גיליון חדש ב-https://sheets.google.com (לדוגמה `KapiTours - סיור חנוכיות`).
 2. בשורה 1 הוסף את הכותרות:
    ```
-   תאריך | שם | טלפון | דוא"ל | מבוגרים | ילדים (עד גיל 12) | סכום | הערות
+   תאריך | שם | טלפון | דוא"ל | מבוגרים | ילדים (עד גיל 12) | סכום | הערות | סטטוס תשלום
    ```
 3. בתפריט העליון לחץ **Extensions → Apps Script** (תוספים → Apps Script).
 4. מחק את התוכן הקיים והדבק את הקוד הבא:
@@ -38,7 +38,8 @@ function doPost(e) {
     data.adults || 0,
     data.children || 0,
     "₪" + (data.totalPrice || 0),
-    data.notes || ""
+    data.notes || "",
+    data.paymentStatus || "ממתין לתשלום"
   ]);
 
   return ContentService
@@ -76,6 +77,6 @@ function doPost(e) {
 ---
 
 ## כתובות הדוח
-- **באתר החי:** `https://kapitours-chanuka.vercel.app/admin/registrations`
+- **באתר החי:** `https://kapitours-tours.vercel.app/admin/registrations`
 - **מקומית:** `http://localhost:3000/admin/registrations`
 - **סיסמת ברירת מחדל:** `KAPITOURS2024` (ניתן לשנות דרך `ADMIN_PASSWORD`)

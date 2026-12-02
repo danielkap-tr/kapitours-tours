@@ -7,17 +7,11 @@ import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { site } from "@/content/site";
+import { useLanguage } from "@/lib/i18n";
 import { PersonIcon, WhatsAppIcon } from "@/components/icons";
 import { MobileMenu } from "@/components/MobileMenu";
 
 gsap.registerPlugin(ScrollTrigger);
-
-const navLinks = [
-  { href: "/#itinerary", label: "המסלול" },
-  { href: "/#lead", label: "השארת פרטים" },
-  // Registering starts by signing in (an account is created on first sign-in).
-  { href: "/login", label: "רישום למסע" },
-];
 
 const whatsappHref = `https://wa.me/${site.contact.whatsapp}`;
 
@@ -42,12 +36,19 @@ const noSubscribe = () => () => {};
 // visitor scrolls.
 export function SiteHeader() {
   const pathname = usePathname();
+  const { locale, setLocale, t } = useLanguage();
   const slotRef = useRef<HTMLSpanElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const tiltRef = useRef<HTMLSpanElement>(null);
   const [scrolled, setScrolled] = useState(false);
   // Only the home page has a hero for the logo to start from.
   const hasDock = pathname === "/";
+
+  const navLinks = [
+    { href: "/#itinerary", label: t.nav.itinerary },
+    { href: "/#lead", label: t.nav.lead },
+    { href: "/#register", label: t.nav.register },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -158,7 +159,7 @@ export function SiteHeader() {
     });
 
     return () => mm.revert();
-  }, [hasDock]);
+  }, [hasDock, locale]);
 
   // Phones: browsers with scroll timelines hand the hero's logo over to the
   // bar with the carpet roll in globals.css. Others fall back to hiding the
@@ -200,7 +201,7 @@ export function SiteHeader() {
           <Link
             ref={logoRef}
             href="/"
-            aria-label={`${site.businessName} - דף הבית`}
+            aria-label={`${site.businessName} - ${t.nav.homeAria}`}
             data-dock-pending={hasDock || undefined}
             data-rolls={hasDock || undefined}
             className={`logo-mark absolute top-1/2 left-1/2 block [perspective:2000px] max-md:transition-opacity max-md:duration-500 max-md:motion-reduce:transition-none ${
@@ -240,10 +241,10 @@ export function SiteHeader() {
           </Link>
         </span>
 
-        <nav aria-label="ניווט ראשי" className="hidden gap-1 md:flex">
+        <nav aria-label={t.nav.mainLabel} className="hidden gap-1 md:flex">
           {navLinks.map((link) => (
             <a
-              key={link.label}
+              key={link.href}
               href={link.href}
               className="rounded-lg px-3 py-2 text-[15px] opacity-80 transition-opacity hover:opacity-100"
             >
@@ -252,7 +253,33 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ms-auto flex items-center gap-3">
+        <div className="ms-auto flex items-center gap-2.5 sm:gap-3">
+          <div
+            role="group"
+            aria-label="Language"
+            className="flex items-center rounded-full bg-white/10 p-0.5 text-xs font-bold ring-1 ring-white/20"
+          >
+            <button
+              type="button"
+              onClick={() => setLocale("he")}
+              aria-pressed={locale === "he"}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                locale === "he" ? "bg-brand-cyan text-ink" : "text-white/75 hover:text-white"
+              }`}
+            >
+              עב
+            </button>
+            <button
+              type="button"
+              onClick={() => setLocale("ru")}
+              aria-pressed={locale === "ru"}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                locale === "ru" ? "bg-brand-cyan text-ink" : "text-white/75 hover:text-white"
+              }`}
+            >
+              РУ
+            </button>
+          </div>
           <a
             href={`tel:${site.contact.phone}`}
             dir="ltr"
@@ -264,16 +291,15 @@ export function SiteHeader() {
             href={whatsappHref}
             target="_blank"
             rel="noopener"
-            aria-label="שליחת הודעה ב-WhatsApp"
+            aria-label={t.nav.whatsappAria}
             className="grid size-10 place-items-center rounded-full bg-[#25d366] text-white transition-transform hover:scale-105"
           >
             <WhatsAppIcon className="size-6" />
           </a>
-          {/* /account sends signed-out visitors on to /login. */}
           <Link
-            href="/account"
-            aria-label="האזור האישי"
-            title="האזור האישי"
+            href="/admin"
+            aria-label={t.nav.account}
+            title={t.nav.account}
             className="grid size-10 place-items-center rounded-full ring-1 ring-white/30 transition-colors hover:bg-white/10"
           >
             <PersonIcon className="size-5" />

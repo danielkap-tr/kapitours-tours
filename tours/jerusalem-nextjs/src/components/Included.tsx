@@ -4,7 +4,8 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { included, notIncluded, pricing, type IncludedIcon } from "@/content/trip";
+import { included, pricing, type IncludedIcon } from "@/content/trip";
+import { useLanguage } from "@/lib/i18n";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -66,6 +67,7 @@ function Icon({ name, className }: { name: IncludedIcon; className: string }) {
 // `wide` puts the price beside the details (on md and up), so the card stays
 // low enough to fit under the heading of the pinned section.
 function PriceCard({ wide = false, className = "" }: { wide?: boolean; className?: string }) {
+  const { t } = useLanguage();
   return (
     <div
       className={`grid gap-5 rounded-3xl bg-ink/95 p-6 ring-1 ring-brand-cyan/50 md:p-8 ${
@@ -73,17 +75,17 @@ function PriceCard({ wide = false, className = "" }: { wide?: boolean; className
       } ${className}`}
     >
       <div>
-        <p className="text-sm text-white/60">מחיר המסע</p>
+        <p className="text-sm text-white/60">{t.included.priceLabel}</p>
         <p className="mt-1 text-5xl font-bold md:text-6xl">
           <bdi dir="ltr">{pricing.price}</bdi>
         </p>
-        <p className="mt-1 text-white/70">{pricing.per}</p>
+        <p className="mt-1 text-white/70">{t.included.per}</p>
       </div>
       <div>
-        <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-white/80">{pricing.payments}</p>
-        <p className="mt-4 text-sm font-bold">לא כלול:</p>
+        <p className="rounded-xl bg-white/5 px-4 py-3 text-sm text-white/80">{t.included.payments}</p>
+        <p className="mt-4 text-sm font-bold">{t.included.notIncludedLabel}</p>
         <ul className="mt-1.5 grid gap-1 text-sm text-white/60">
-          {notIncluded.map((item) => (
+          {t.included.notIncluded.map((item) => (
             <li key={item} className="flex items-center gap-2">
               <span aria-hidden="true" className="h-px w-3 bg-white/40" />
               {item}
@@ -104,6 +106,7 @@ const SHORT_SCREEN = "(max-height: 760px)";
 const STEP = 360 / included.length;
 
 export function Included() {
+  const { t } = useLanguage();
   const pinRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
@@ -234,9 +237,9 @@ export function Included() {
       <div ref={pinRef} className="relative h-[450svh] motion-reduce:hidden">
         <div className="sticky top-0 h-svh overflow-hidden">
           <div className="mx-auto flex h-full max-w-7xl flex-col px-5 pt-24 pb-6 md:px-8 md:pt-28">
-            <h2 className="text-4xl font-bold md:text-6xl">מה כלול במחיר</h2>
+            <h2 className="text-4xl font-bold md:text-6xl">{t.included.heading}</h2>
             <p className="mt-3 max-w-xl text-white/70 md:text-lg [@media(max-height:760px)]:hidden">
-              דואגים לכל הפרטים, כדי שתוכלו להיות נוכחים במסע עצמו.
+              {t.included.subtitle}
             </p>
 
             <div className="relative flex flex-1 items-center justify-center [perspective:1800px]">
@@ -246,9 +249,9 @@ export function Included() {
                   ref={ringRef}
                   className="relative aspect-[3/4] w-52 [transform-style:preserve-3d] md:w-64 [@media(max-height:760px)]:w-44"
                 >
-                  {included.map((item) => (
+                  {t.included.items.map((item) => (
                     <div
-                      key={item.title}
+                      key={item.icon}
                       data-ring-card
                       className="absolute inset-0 [backface-visibility:hidden]"
                     >
@@ -312,11 +315,11 @@ export function Included() {
 
       {/* Static version for visitors who ask for reduced motion. */}
       <div className="mx-auto hidden max-w-7xl px-5 py-24 motion-reduce:block md:px-8 md:py-32">
-        <h2 className="text-4xl font-bold md:text-6xl">מה כלול במחיר</h2>
+        <h2 className="text-4xl font-bold md:text-6xl">{t.included.heading}</h2>
         <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-10">
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {included.map((item) => (
-              <li key={item.title} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+            {t.included.items.map((item) => (
+              <li key={item.icon} className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
                 <Icon name={item.icon} className="size-9 rounded-xl bg-brand-cyan/15 p-1.5" />
                 <h3 className="mt-4 font-sans text-lg font-bold">{item.title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-white/65">{item.text}</p>
