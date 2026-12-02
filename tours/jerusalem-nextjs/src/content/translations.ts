@@ -8,7 +8,7 @@ export const translations: Record<Locale, any> = {
       days: "10",
       month: "בדצמבר",
     },
-    time: "12:00 - 21:00",
+    time: "12:30 - 21:00",
     departureLocation: "מדאר 31, לב לאחים, רחובות",
     places: ["גבעת התחמושת", "הכותל המערבי", "זמן חופשי לתפילה"],
     pricing: {
@@ -33,7 +33,7 @@ export const translations: Record<Locale, any> = {
       days: "10",
       month: "декабря",
     },
-    time: "12:00 – 21:00",
+    time: "12:30 – 21:00",
     departureLocation: "ул. Мадар 31, лев леахим, Реховот",
     places: ["Музей Гиват ха-Тахмошет", "Стена Плача", "Свободное время для молитвы"],
     pricing: {
