@@ -17,6 +17,7 @@ export const site = {
     whatsapp: "972583257027",
     email: "booking@kapitours.co.il",
     facebook: "https://www.facebook.com/profile.php?id=61573499216488",
+    bitPayment: "054-4968884",
   },
   // The agency's tagline, as on kapitours.co.il.
   tagline: "כי כל מסע מתחיל בחיוך, וממשיך בחוויה בלתי נשכחת",

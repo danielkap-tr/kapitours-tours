@@ -5,9 +5,11 @@ export const tripInfo = {
   // The day range is kept apart so it can be shown left to right
   dates: { days: "10", month: "בדצמבר" },
   time: "12:00 - 21:00",
-  departureLocation: "מנוחה ונחלה 3, רחובות",
+  departureLocation: "מדאר 31, לב לאחים, רחובות",
   seatsTotal: 50,
   seatsLeft: 50,
+  bitPayment: "054-4968884",
+  bitNote: "סיור בירושלים",
 };
 
 // Price and what it covers, shown in the "מה כלול" section.
