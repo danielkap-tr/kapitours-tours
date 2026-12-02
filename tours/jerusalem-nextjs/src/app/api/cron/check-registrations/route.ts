@@ -29,11 +29,12 @@ async function sendResendEmail(payload: {
 }
 
 export async function GET(request: NextRequest) {
+  // Read headers outside try/catch so Next.js 16 cacheComponents can cleanly mark this route dynamic.
+  const authHeader = request.headers.get("authorization");
+  const cronSecret = process.env.CRON_SECRET;
+
   try {
     // Verify the request is from Vercel Cron
-    const authHeader = request.headers.get("authorization");
-    const cronSecret = process.env.CRON_SECRET;
-
     if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
       return NextResponse.json(
         { error: "Unauthorized" },
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest) {
         </p>
 
         <p style="font-size: 12px; color: #999; margin-top: 30px;">
-          בדוק את דוח המנהל המלא: <a href="https://jerusalem-nextjs.vercel.app/admin/registrations" style="color: #0C4DA2;">דוח הרישומים</a>
+          בדוק את דוח המנהל המלא: <a href="https://kapitours-tours.vercel.app/admin/registrations" style="color: #0C4DA2;">דוח הרישומים</a>
         </p>
       </div>
     `;
