@@ -4,7 +4,7 @@
 export const tripInfo = {
   // The day range is kept apart so it can be shown left to right
   dates: { days: "10", month: "בדצמבר" },
-  time: "12:00 - 21:00",
+  time: "12:30 - 21:00",
   departureLocation: "מדאר 31, לב לאחים, רחובות",
   seatsTotal: 50,
   seatsLeft: 50,
