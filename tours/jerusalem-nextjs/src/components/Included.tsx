@@ -132,6 +132,7 @@ export function Included() {
       (context) => {
         if (!context.conditions?.motion) return;
         const cards = gsap.utils.toArray<HTMLElement>("[data-ring-card]", ring);
+        if (cards.length === 0) return;
         const faces = cards.map((card) => card.firstElementChild as HTMLElement);
         const sparks = gsap.utils.toArray<HTMLElement>("[data-spark]", pin);
 
