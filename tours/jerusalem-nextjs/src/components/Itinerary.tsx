@@ -54,7 +54,6 @@ const mapStops = (Object.keys(stops) as StopId[])
 // Label positioning for Jerusalem stops
 const LABEL_SIDE: Partial<Record<StopId, keyof typeof LABEL_POSITION>> = {
   wailing_wall: "right",
-  dome: "above",
 };
 // Offsets leave room for the bus, which sits centred on the current stop.
 const LABEL_POSITION = {
