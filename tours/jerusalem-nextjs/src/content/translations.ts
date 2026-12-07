@@ -231,8 +231,6 @@ export const translations: Record<Locale, Translation> = {
         rahovot: "רחובות",
         ammunition_hill: "גבעת התחמושת",
         wailing_wall: "הכותל המערבי",
-        dome: "כיפת הסלע",
-        church: "כנסיית הקדוש ספולכרו",
       },
       days: [
         {
@@ -426,8 +424,6 @@ export const translations: Record<Locale, Translation> = {
         rahovot: "Реховот",
         ammunition_hill: "Гиват ха-Тахмошет",
         wailing_wall: "Стена Плача",
-        dome: "Купол Скалы",
-        church: "Храм Гроба Господня",
       },
       days: [
         {

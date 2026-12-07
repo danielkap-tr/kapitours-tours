@@ -39,8 +39,6 @@ export const stops = {
   rahovot: { name: "רחובות", lat: 31.9089, lon: 34.8064 },
   ammunition_hill: { name: "גבעת התחמושת", lat: 31.8486, lon: 35.2286 },
   wailing_wall: { name: "הכותל המערבי", lat: 31.7769, lon: 35.2345 },
-  dome: { name: "כיפת הסלע", lat: 31.7749, lon: 35.2353 },
-  church: { name: "כנסיית הקדוש ספולכרו", lat: 31.7784, lon: 35.2292 },
 } as const;
 
 export type TripDay = {
@@ -56,7 +54,7 @@ export const itinerary: TripDay[] = [
   {
     day: 1,
     title: "סיור חנוכיות - גבעת התחמושת והעיר העתיקה",
-    stops: ["ammunition_hill", "wailing_wall", "church"],
+    stops: ["ammunition_hill", "wailing_wall"],
     places: ["גבעת התחמושת", "הכותל המערבי", "זמן חופשי לתפילה"],
     text: "יציאה בשעה 12:30 ממדאר 31, לב לאחים, רחובות. הסעה לגבעת התחמושת - אתר היסטורי חשוב ממלחמת ששת הימים. המשך לעיר העתיקה: סיור בכותל המערבי עם זמן חופשי לתפילה וארוחה עצמית בשוקי העיר. חזרה למדאר 31 בשעה 21:00.",
     image: {
